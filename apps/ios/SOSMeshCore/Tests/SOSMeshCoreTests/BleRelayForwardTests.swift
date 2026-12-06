@@ -91,6 +91,13 @@ final class BleRelayForwardTests: XCTestCase {
             rng: SeededBleTransferRng(seed: 11),
             nowMs: { 10_000 }
         )
+        // PEER_RECEIVED is no longer written by the core tracker (fan-out, #189); the app layer
+        // (LiveBleMeshRadio.recordFanoutDelivery) marks it on a successful peer transfer.
+        // Mirror that wiring here. A peer ACK still never means server/operator acceptance.
+        session.engine.peerDeliveryTracker.onTransferComplete = { sosId, digest, _, success in
+            guard success else { return }
+            _ = try? outbox.updateState(sosId: sosId, digest: digest, state: "PEER_RECEIVED", nowMs: 10_000, lastError: nil)
+        }
         return Phone(
             session: session,
             outbox: outbox,

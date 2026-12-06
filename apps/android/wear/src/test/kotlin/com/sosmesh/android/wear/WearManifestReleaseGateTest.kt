@@ -33,8 +33,9 @@ class WearManifestReleaseGateTest {
 
         val requested = info.requestedPermissions?.toList().orEmpty()
         val perms = requested.toSet()
-        // API 33 view of the wear manifest: minSdk/maxSdk filters drop BLUETOOTH/ADMIN
-        // (max 30) and FOREGROUND_SERVICE_CONNECTED_DEVICE (min 34).
+        // API 33 view of the wear manifest. android:maxSdkVersion on uses-permission
+        // is honored (drops BLUETOOTH/ADMIN, max 30). android:minSdkVersion is not a
+        // valid uses-permission filter, so FOREGROUND_SERVICE_CONNECTED_DEVICE stays.
         val expected =
             setOf(
                 Manifest.permission.WAKE_LOCK,
@@ -45,6 +46,7 @@ class WearManifestReleaseGateTest {
                 Manifest.permission.BLUETOOTH_CONNECT,
                 Manifest.permission.BLUETOOTH_ADVERTISE,
                 Manifest.permission.FOREGROUND_SERVICE,
+                Manifest.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE,
                 Manifest.permission.POST_NOTIFICATIONS,
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -57,10 +59,12 @@ class WearManifestReleaseGateTest {
 
         val scanIndex = requested.indexOf(Manifest.permission.BLUETOOTH_SCAN)
         assertTrue("BLUETOOTH_SCAN must be declared", scanIndex >= 0)
-        val scanFlags = info.requestedPermissionsFlags[scanIndex]
+        val permissionFlags = requireNotNull(info.requestedPermissionsFlags) {
+            "requestedPermissionsFlags missing"
+        }
         assertTrue(
             "BLUETOOTH_SCAN must set usesPermissionFlags=neverForLocation",
-            (scanFlags and PackageInfo.REQUESTED_PERMISSION_NEVER_FOR_LOCATION) != 0,
+            (permissionFlags[scanIndex] and PackageInfo.REQUESTED_PERMISSION_NEVER_FOR_LOCATION) != 0,
         )
 
         assertFalse(perms.contains(Manifest.permission.ACCESS_BACKGROUND_LOCATION))

@@ -19,6 +19,8 @@ grep -q '__SOSMESH_BUNDLE_ID_WATCH__' scripts/ExportOptions.template.plist \
   || fail "ExportOptions.template.plist missing watch bundle placeholder"
 grep -q '__SOSMESH_BUNDLE_ID_WIDGETS__' scripts/ExportOptions.template.plist \
   || fail "ExportOptions.template.plist missing widgets bundle placeholder"
+grep -q '__SOSMESH_BUNDLE_ID_IOS_WIDGET__' scripts/ExportOptions.template.plist \
+  || fail "ExportOptions.template.plist missing iOS widget bundle placeholder"
 
 for flavor in demo staging prod; do
   case "$flavor" in
@@ -30,12 +32,16 @@ for flavor in demo staging prod; do
   ios_id="$(grep -E '^[[:space:]]*PRODUCT_BUNDLE_IDENTIFIER[[:space:]]*=' "$xcconfig" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
   watch_id="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_WATCH[[:space:]]*=' "$xcconfig" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
   widgets_id="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_WIDGETS[[:space:]]*=' "$xcconfig" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
-  [[ -n "$ios_id" && -n "$watch_id" && -n "$widgets_id" ]] \
-    || fail "$xcconfig must define iOS/watch/widgets bundle IDs"
+  ios_widget_id="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_IOS_WIDGET[[:space:]]*=' "$xcconfig" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
+  [[ -n "$ios_id" && -n "$watch_id" && -n "$widgets_id" && -n "$ios_widget_id" ]] \
+    || fail "$xcconfig must define iOS/watch/watch-widgets/iOS-widget bundle IDs"
   if [[ "$flavor" == "prod" ]]; then
-    [[ "$ios_id" == "com.sosmesh.ios" ]] || fail "prod iOS bundle id mismatch"
+    [[ "$ios_id" == "com.suleymantarsuslu.sosmesh" ]] || fail "prod iOS bundle id mismatch"
+    [[ "$watch_id" == "com.suleymantarsuslu.sosmesh.watchkitapp" ]] || fail "prod watch bundle id mismatch"
+    [[ "$widgets_id" == "com.suleymantarsuslu.sosmesh.watchkitapp.widgets" ]] || fail "prod watch widgets bundle id mismatch"
+    [[ "$ios_widget_id" == "com.suleymantarsuslu.sosmesh.SOSWidget" ]] || fail "prod iOS widget bundle id mismatch"
   else
-    [[ "$ios_id" == *".$flavor" ]] || fail "$xcconfig PRODUCT_BUNDLE_IDENTIFIER should include .$flavor suffix"
+    [[ "$ios_id" == "com.suleymantarsuslu.sosmesh.$flavor" ]] || fail "$xcconfig PRODUCT_BUNDLE_IDENTIFIER should be family + .$flavor"
   fi
 done
 
@@ -91,22 +97,28 @@ export SOSMESH_APPLE_TEAM_ID=TEAMID0123
 export SOSMESH_IOS_PROFILE_NAME="Demo iOS"
 export SOSMESH_WATCH_PROFILE_NAME="Demo Watch"
 export SOSMESH_WIDGET_PROFILE_NAME="Demo Widgets"
+export SOSMESH_IOS_WIDGET_PROFILE_NAME="Demo iOS Widget"
 XCCONFIG="Config/Release-Demo.xcconfig"
 BUNDLE_ID_IOS="$(grep -E '^[[:space:]]*PRODUCT_BUNDLE_IDENTIFIER[[:space:]]*=' "$XCCONFIG" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
 BUNDLE_ID_WATCH="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_WATCH[[:space:]]*=' "$XCCONFIG" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
 BUNDLE_ID_WIDGETS="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_WIDGETS[[:space:]]*=' "$XCCONFIG" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
+BUNDLE_ID_IOS_WIDGET="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_IOS_WIDGET[[:space:]]*=' "$XCCONFIG" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
 sed -e "s/__SOSMESH_APPLE_TEAM_ID__/TEAMID0123/g" \
   -e "s/__SOSMESH_BUNDLE_ID_IOS__/${BUNDLE_ID_IOS}/g" \
   -e "s/__SOSMESH_BUNDLE_ID_WATCH__/${BUNDLE_ID_WATCH}/g" \
   -e "s/__SOSMESH_BUNDLE_ID_WIDGETS__/${BUNDLE_ID_WIDGETS}/g" \
+  -e "s/__SOSMESH_BUNDLE_ID_IOS_WIDGET__/${BUNDLE_ID_IOS_WIDGET}/g" \
   -e "s/__SOSMESH_IOS_PROFILE_NAME__/Demo iOS/g" \
   -e "s/__SOSMESH_WATCH_PROFILE_NAME__/Demo Watch/g" \
   -e "s/__SOSMESH_WIDGET_PROFILE_NAME__/Demo Widgets/g" \
+  -e "s/__SOSMESH_IOS_WIDGET_PROFILE_NAME__/Demo iOS Widget/g" \
   scripts/ExportOptions.template.plist > "$TMP/ExportOptions-demo.plist"
 grep -q "<key>${BUNDLE_ID_IOS}</key>" "$TMP/ExportOptions-demo.plist" \
   || fail "export substitution must embed demo iOS bundle id as provisioning key"
-grep -q 'com.sosmesh.ios.demo.watch.widgets' "$TMP/ExportOptions-demo.plist" \
-  || fail "export substitution must embed demo widgets bundle id"
+grep -q 'com.suleymantarsuslu.sosmesh.demo.watchkitapp.widgets' "$TMP/ExportOptions-demo.plist" \
+  || fail "export substitution must embed demo watch widgets bundle id"
+grep -q 'com.suleymantarsuslu.sosmesh.demo.SOSWidget' "$TMP/ExportOptions-demo.plist" \
+  || fail "export substitution must embed demo iOS widget bundle id"
 
 echo "check-release-adim52: OK"
 exit 0

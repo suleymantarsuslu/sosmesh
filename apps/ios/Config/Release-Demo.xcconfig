@@ -1,6 +1,7 @@
 #include "SharedRelease.xcconfig"
 SOSMESH_APP_ENV = demo
-PRODUCT_BUNDLE_IDENTIFIER = com.sosmesh.ios.demo
-SOSMESH_BUNDLE_ID_WATCH = com.sosmesh.ios.demo.watch
-SOSMESH_BUNDLE_ID_WIDGETS = com.sosmesh.ios.demo.watch.widgets
+PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.demo
+SOSMESH_BUNDLE_ID_WATCH = com.suleymantarsuslu.sosmesh.demo.watchkitapp
+SOSMESH_BUNDLE_ID_WIDGETS = com.suleymantarsuslu.sosmesh.demo.watchkitapp.widgets
+SOSMESH_BUNDLE_ID_IOS_WIDGET = com.suleymantarsuslu.sosmesh.demo.SOSWidget
 GCC_PREPROCESSOR_DEFINITIONS = $(inherited) SOSMESH_ENV_DEMO=1

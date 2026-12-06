@@ -1,5 +1,8 @@
 package com.sosmesh.android.wear
 
+import android.Manifest
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,12 +13,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [30], application = android.app.Application::class, packageName = "com.sosmesh.android.wear")
+@Config(sdk = [33], application = android.app.Application::class, packageName = "com.sosmesh.android.wear")
 class WearManifestReleaseGateTest {
     @Test
     fun manifest_declaresCompanionNotStandalone() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val appInfo = app.packageManager.getApplicationInfo(app.packageName, android.content.pm.PackageManager.GET_META_DATA)
+        val appInfo = app.packageManager.getApplicationInfo(app.packageName, PackageManager.GET_META_DATA)
         val standalone = appInfo.metaData?.getBoolean("com.google.android.wearable.standalone")
         assertEquals(false, standalone)
     }
@@ -23,16 +26,50 @@ class WearManifestReleaseGateTest {
     @Test
     fun manifest_hasWatchFeatureAndMinimalPermissions() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val flags =
-            android.content.pm.PackageManager.GET_CONFIGURATIONS or
-                android.content.pm.PackageManager.GET_PERMISSIONS
+        val flags = PackageManager.GET_CONFIGURATIONS or PackageManager.GET_PERMISSIONS
         val info = app.packageManager.getPackageInfo(app.packageName, flags)
         val reqFeatures = info.reqFeatures?.map { it.name }?.toSet().orEmpty()
         assertTrue(reqFeatures.contains("android.hardware.type.watch"))
-        val perms = info.requestedPermissions?.toSet().orEmpty()
-        assertTrue(perms.contains("android.permission.WAKE_LOCK"))
-        assertTrue(perms.contains("android.permission.VIBRATE"))
-        assertFalse(perms.contains("android.permission.ACCESS_FINE_LOCATION"))
-        assertFalse(perms.contains("android.permission.BLUETOOTH_SCAN"))
+
+        val requested = info.requestedPermissions?.toList().orEmpty()
+        val perms = requested.toSet()
+        // API 33 view of the wear manifest: minSdk/maxSdk filters drop BLUETOOTH/ADMIN
+        // (max 30) and FOREGROUND_SERVICE_CONNECTED_DEVICE (min 34).
+        val expected =
+            setOf(
+                Manifest.permission.WAKE_LOCK,
+                Manifest.permission.VIBRATE,
+                Manifest.permission.INTERNET,
+                Manifest.permission.ACCESS_NETWORK_STATE,
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.BLUETOOTH_ADVERTISE,
+                Manifest.permission.FOREGROUND_SERVICE,
+                Manifest.permission.POST_NOTIFICATIONS,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+            )
+        assertEquals(
+            "unexpected wear permissions: extra=${perms - expected} missing=${expected - perms}",
+            expected,
+            perms,
+        )
+
+        val scanIndex = requested.indexOf(Manifest.permission.BLUETOOTH_SCAN)
+        assertTrue("BLUETOOTH_SCAN must be declared", scanIndex >= 0)
+        val scanFlags = info.requestedPermissionsFlags[scanIndex]
+        assertTrue(
+            "BLUETOOTH_SCAN must set usesPermissionFlags=neverForLocation",
+            (scanFlags and PackageInfo.REQUESTED_PERMISSION_NEVER_FOR_LOCATION) != 0,
+        )
+
+        assertFalse(perms.contains(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
+        assertFalse(perms.contains(Manifest.permission.CAMERA))
+        assertFalse(perms.contains(Manifest.permission.RECORD_AUDIO))
+        assertFalse(perms.contains(Manifest.permission.CHANGE_NETWORK_STATE))
+        assertFalse(perms.contains(Manifest.permission.ACCESS_WIFI_STATE))
+        assertFalse(perms.contains(Manifest.permission.CHANGE_WIFI_STATE))
+        assertFalse(perms.contains(Manifest.permission.GET_ACCOUNTS))
+        assertFalse(perms.contains(Manifest.permission.ACCOUNT_MANAGER))
     }
 }

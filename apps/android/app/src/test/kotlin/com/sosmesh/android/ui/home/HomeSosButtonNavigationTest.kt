@@ -30,6 +30,7 @@ class HomeSosButtonNavigationTest {
                 onOpenStatus = {},
                 onOpenRelay = {},
                 onOpenSettings = {},
+                onOpenNotifications = {},
             )
         }
 

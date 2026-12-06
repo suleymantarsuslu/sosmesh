@@ -27,6 +27,7 @@ class HomeScreenRobolectricTest {
                 onOpenStatus = {},
                 onOpenRelay = {},
                 onOpenSettings = {},
+                onOpenNotifications = {},
             )
         }
         composeRule.onNodeWithTag("home_call_112_button").assertIsDisplayed()

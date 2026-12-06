@@ -142,7 +142,7 @@ final class BleTransferGateTests: XCTestCase {
             return envRoot
         }
         var url = URL(fileURLWithPath: #filePath)
-        for _ in 0 ..< 5 { url.deleteLastPathComponent() }
+        for _ in 0 ..< 6 { url.deleteLastPathComponent() }
         return url.path
     }
 

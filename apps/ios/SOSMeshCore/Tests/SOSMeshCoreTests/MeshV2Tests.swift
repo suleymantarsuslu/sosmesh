@@ -12,7 +12,7 @@ final class MeshV2Tests: XCTestCase {
     private func sourceRoot() -> String {
         if let envRoot = ProcessInfo.processInfo.environment["SOURCE_ROOT"] { return envRoot }
         var url = URL(fileURLWithPath: #filePath)
-        for _ in 0 ..< 5 { url.deleteLastPathComponent() }
+        for _ in 0 ..< 6 { url.deleteLastPathComponent() }
         return url.path
     }
 
@@ -278,7 +278,7 @@ final class MeshV2Tests: XCTestCase {
         XCTAssertNil(object["note"])
         XCTAssertNil(object["profile"])
         var full = ctx
-        full.profile = SosProfile(fullName: String(repeating: "A", count: 200), age: 40, address: .init(line: String(repeating: "B", count: 400), city: "Istanbul"), floor: 3, phone: "+905551112233", email: "a@example.com", householdSize: 4)
+        full.profile = SosProfile(fullName: String(repeating: "A", count: 200), age: 40, address: .init(line: String(repeating: "B", count: 400), city: "Istanbul"), floor: 3, phone: "5551112233", email: "a@example.com", householdSize: 4)
         full.profileChanged = true
         let big = try SosInnerPayloadV2Builder.encode(context: full, note: String(repeating: "ğ", count: 5_000), location: nil, language: "tr", createdAt: MeshV2.iso8601(ms: now))
         XCTAssertLessThanOrEqual(big.count, MeshV2.maxPayloadBytes)

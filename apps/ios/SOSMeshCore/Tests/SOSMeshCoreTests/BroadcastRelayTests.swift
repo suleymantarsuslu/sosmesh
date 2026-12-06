@@ -5,7 +5,7 @@ final class BroadcastRelayTests: XCTestCase {
     private func sourceRoot() -> String {
         if let envRoot = ProcessInfo.processInfo.environment["SOURCE_ROOT"] { return envRoot }
         var url = URL(fileURLWithPath: #filePath)
-        for _ in 0 ..< 5 { url.deleteLastPathComponent() }
+        for _ in 0 ..< 6 { url.deleteLastPathComponent() }
         return url.path
     }
 

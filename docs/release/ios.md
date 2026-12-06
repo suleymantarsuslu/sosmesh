@@ -63,6 +63,7 @@ export SOSMESH_CODE_SIGN_IDENTITY="Apple Distribution"
 export SOSMESH_IOS_PROFILE_NAME="SOSMesh iOS Distribution"
 export SOSMESH_WATCH_PROFILE_NAME="SOSMesh Watch Distribution"
 export SOSMESH_WIDGET_PROFILE_NAME="SOSMesh Watch Widgets Distribution"
+export SOSMESH_IOS_WIDGET_PROFILE_NAME="SOSMesh iOS Widget Distribution"
 ./scripts/archive-export.sh
 ```
 

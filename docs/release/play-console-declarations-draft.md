@@ -12,7 +12,7 @@ Bu belge kod tabanındaki gerçek izinleri ve veri akışını yansıtır; hukuk
 | Konum (GPS veya bilinmiyor) | Koşullu | Konum doğruluğu göstergesi | Metadata + şifreli payload | Aynı |
 | Bluetooth / cihaz radyo durumu | Evet (cihaz üzerinde) | Mesh aktarımı | Yerel olaylar; PII redakte log | Uygulama verisi temizleme (Settings metni) |
 | Kurulum relay kimliği (rastgele) | Evet | Upload dedup / abuse azaltma | HTTPS ingest meta | Yerel prefs |
-| Cihaz kimliği (`ANDROID_ID`) | Evet | Push token kaydı | HTTPS `/v1/device/push-tokens` | Uygulama verisi temizleme |
+| Cihaz kimliği (`ANDROID_ID`) | Evet | Push token kaydı | HTTPS `/v1/device/push-tokens` | Yerel veri silmek sunucu `DevicePushToken` satırını silmez; kullanıcıya açık unregister API yok. Geçersiz token’lar FCM/APNs 404/410/UNREGISTERED ile düşer. Silme talepleri operatör paneli (`docs/legal/privacy-policy-draft.md`, ADR-013). |
 | Fotoğraf (kamera veya galeri) | Koşullu (kullanıcı eklerse) | SOS eki; operatör durumu anlaması | Yükleme jetonu ile ek yükleme | Sunucu retention ADR-013 |
 | Ses (sesli not) | Koşullu (kullanıcı kaydederse) | SOS eki; operatör durumu anlaması | Yükleme jetonu ile ek yükleme | Sunucu retention ADR-013 |
 | Crash raporları | Evet (yalnız cihazda dosya) | Tanılama | Yerel JSON, PII redakte | Uygulama verisi silinince |

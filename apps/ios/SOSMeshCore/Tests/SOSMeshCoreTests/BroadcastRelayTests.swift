@@ -34,10 +34,7 @@ final class BroadcastRelayTests: XCTestCase {
             directory: nil,
             nowMs: nowMs
         )
-        nodeA.broadcastVerifier = { _ in
-            verifyCallCount += 1
-            return true
-        }
+        nodeA.broadcastVerifier = { _ in true }
         nodeA.broadcastNotifier = { _ in }
         nodeA.locationProvider = { (40.0, -74.0) }
 
@@ -48,7 +45,10 @@ final class BroadcastRelayTests: XCTestCase {
             directory: nil,
             nowMs: nowMs
         )
-        nodeB.broadcastVerifier = { _ in true }
+        nodeB.broadcastVerifier = { _ in
+            verifyCallCount += 1
+            return true
+        }
         nodeB.broadcastNotifier = { broadcast in
             notifiedBroadcast = broadcast
         }

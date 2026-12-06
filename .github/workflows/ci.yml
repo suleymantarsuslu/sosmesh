@@ -342,7 +342,9 @@ jobs:
             :feature-status:testDebugUnitTest \
             :feature-relay:testDebugUnitTest \
             :mesh-v2:testDebugUnitTest \
-            :wear:testDebugUnitTest \
+            :wear:testProdDebugUnitTest \
+            :wear:testDemoDebugUnitTest \
+            :wear:testStagingDebugUnitTest \
             :contracts-kotlin:test \
             lintProdDebug assembleProdRelease bundleProdRelease ktlintCheck --no-daemon
       

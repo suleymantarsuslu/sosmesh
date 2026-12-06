@@ -1,5 +1,6 @@
 package com.sosmesh.android.wear.mesh
 
+import android.Manifest
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.sosmesh.android.core.ble.BleMeshRadio
@@ -75,7 +76,13 @@ class WearRelayToggleTest {
         val meshRuntime = testMeshRuntime()
         val fakeRadio = FakeBleMeshRadio()
         val permissions =
-            testPermissionCoordinator(missing = listOf("BLUETOOTH_SCAN", "BLUETOOTH_CONNECT"))
+            testPermissionCoordinator(
+                missing =
+                    listOf(
+                        Manifest.permission.BLUETOOTH_SCAN,
+                        Manifest.permission.BLUETOOTH_CONNECT,
+                    ),
+            )
 
         val coordinator =
             WearMeshCoordinator(
@@ -87,8 +94,8 @@ class WearRelayToggleTest {
 
         val missing = coordinator.getMissingPermissions()
         assertEquals(2, missing.size)
-        assertTrue(missing.contains("BLUETOOTH_SCAN"))
-        assertTrue(missing.contains("BLUETOOTH_CONNECT"))
+        assertTrue(missing.contains(Manifest.permission.BLUETOOTH_SCAN))
+        assertTrue(missing.contains(Manifest.permission.BLUETOOTH_CONNECT))
     }
 
     private fun testMeshRuntime(): MeshV2Runtime {

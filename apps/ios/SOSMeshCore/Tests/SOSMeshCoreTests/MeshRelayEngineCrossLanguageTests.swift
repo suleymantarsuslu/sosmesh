@@ -108,10 +108,14 @@ final class MeshRelayEngineCrossLanguageTests: XCTestCase {
     }
 
     private func repoRoot() -> URL {
-        let cwd = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        if FileManager.default.fileExists(atPath: cwd.appendingPathComponent("packages/contracts").path) {
-            return cwd
+        if let envRoot = ProcessInfo.processInfo.environment["SOURCE_ROOT"] {
+            let url = URL(fileURLWithPath: envRoot)
+            if FileManager.default.fileExists(atPath: url.appendingPathComponent("packages").path) {
+                return url
+            }
         }
-        return cwd.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0 ..< 6 { url.deleteLastPathComponent() }
+        return url
     }
 }

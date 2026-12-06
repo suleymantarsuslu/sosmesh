@@ -41,7 +41,7 @@ final class BleProtocolFramingVectorTests: XCTestCase {
                 .appendingPathComponent("packages/fixtures/ble/test-vectors.json")
         }
         var url = URL(fileURLWithPath: #filePath)
-        for _ in 0 ..< 5 { url.deleteLastPathComponent() }
+        for _ in 0 ..< 6 { url.deleteLastPathComponent() }
         return url
             .appendingPathComponent("packages/fixtures/ble/test-vectors.json")
     }

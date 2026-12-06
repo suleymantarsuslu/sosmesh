@@ -67,12 +67,16 @@ final class AttachmentUploadCoordinatorTests: XCTestCase {
         }
         
         coordinator.start()
-        
-        try await Task.sleep(nanoseconds: 1_000_000_000)
-        
+
+        let deadline = Date().addingTimeInterval(5)
+        while Date() < deadline {
+            let seen = await MainActor.run { attemptedUploads.contains(attachment.id) }
+            if seen { break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
         await coordinator.processQueue()
-        
-        XCTAssertTrue(attemptedUploads.contains(attachment.id), "Should retry pending uploads on launch")
+        let attempted = await MainActor.run { attemptedUploads }
+        XCTAssertTrue(attempted.contains(attachment.id), "Should retry pending uploads on launch")
     }
     
     func testCoordinatorValidatesAudioSizeLimit() async throws {

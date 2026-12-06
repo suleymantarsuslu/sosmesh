@@ -32,7 +32,7 @@ class BroadcastSignatureVerifier(publicKeyBase64: String) {
     }
 
     // The server signs with JavaScript number formatting, where 50.0 is written as "50".
-    private fun jsNumber(value: Double): String =
+    internal fun jsNumber(value: Double): String =
         if (value % 1.0 == 0.0 && kotlin.math.abs(value) < 1e15) value.toLong().toString() else value.toString()
 
     private companion object {

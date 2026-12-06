@@ -35,6 +35,7 @@ android {
 
     sourceSets {
         getByName("test") {
+            assets.srcDir("$projectDir/schemas")
             resources.srcDir("${rootProject.projectDir}/../../packages/fixtures/transport")
         }
     }

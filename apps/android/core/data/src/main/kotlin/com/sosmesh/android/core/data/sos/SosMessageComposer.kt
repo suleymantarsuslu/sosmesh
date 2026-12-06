@@ -192,7 +192,16 @@ class SosMessageComposer(
     }
 
     private fun roundCoordinate(coord: Double): Double {
-        return (coord * 100.0).let { if (it.isFinite()) kotlin.math.round(it) / 100.0 else coord }
+        val scaled = coord * 100.0
+        if (!scaled.isFinite()) return coord
+        // Half-away-from-zero, matching iOS Double.rounded(); kotlin.math.round is half-to-even.
+        val rounded =
+            if (scaled >= 0.0) {
+                kotlin.math.floor(scaled + 0.5)
+            } else {
+                kotlin.math.ceil(scaled - 0.5)
+            }
+        return rounded / 100.0
     }
 
     private fun coarseAccuracy(accuracyMeters: Double): Double {

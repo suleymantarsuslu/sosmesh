@@ -67,11 +67,14 @@ final class AttachmentUploadCoordinatorTests: XCTestCase {
         }
         
         coordinator.start()
-        
-        try await Task.sleep(nanoseconds: 1_000_000_000)
-        
+
+        let deadline = Date().addingTimeInterval(5)
+        while !attemptedUploads.contains(attachment.id), Date() < deadline {
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
         await coordinator.processQueue()
-        
+        await Task { @MainActor in }.value
+
         XCTAssertTrue(attemptedUploads.contains(attachment.id), "Should retry pending uploads on launch")
     }
     

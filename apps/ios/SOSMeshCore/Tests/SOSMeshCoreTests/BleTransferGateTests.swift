@@ -102,6 +102,12 @@ final class BleTransferGateTests: XCTestCase {
         let tracker = SosPeerDeliveryTracker(outbox: outbox, nowMs: { 100 })
         tracker.active = SosPeerDeliveryTracker.ActiveTransfer(sosId: "s1", digest: "d1")
         tracker.attachSenderListener(sender)
+        // The core tracker only reports completion (fan-out, #189); the app layer marks PEER_RECEIVED.
+        // Mirror LiveBleMeshRadio.recordFanoutDelivery here. Peer ACK is not server acceptance.
+        tracker.onTransferComplete = { sosId, digest, _, success in
+            guard success else { return }
+            _ = try? outbox.updateState(sosId: sosId, digest: digest, state: "PEER_RECEIVED", nowMs: 100, lastError: nil)
+        }
         var received: Data?
         let receiverListener = PayloadCapture { received = $0 }
         receiver.setListener(receiverListener)

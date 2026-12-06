@@ -1,18 +1,8 @@
 package com.sosmesh.android.wear.ui
 
-import com.sosmesh.android.core.ble.BleMeshRadio
-import com.sosmesh.android.core.ble.BleRadioStatus
-import com.sosmesh.android.core.ble.GattUiConnectionState
-import com.sosmesh.android.core.data.sos.SosMessageComposer
 import com.sosmesh.android.core.wear.companion.queue.InMemoryWearOfflineQueueStore
 import com.sosmesh.android.core.wear.companion.transport.WearCompanionTransport
 import com.sosmesh.android.core.wear.companion.watch.WearSosCoordinator
-import com.sosmesh.android.meshv2.v2.MeshV2Config
-import com.sosmesh.android.meshv2.v2.MeshV2Runtime
-import com.sosmesh.contracts.CryptoConfig
-import com.sosmesh.contracts.transport.EnqueueInput
-import com.sosmesh.contracts.transport.OutboxEntryMeta
-import com.sosmesh.contracts.transport.OutboxQueueAdapter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -38,31 +28,14 @@ class WearSosViewModelPhoneUnreachableTest {
         val store = InMemoryWearOfflineQueueStore()
         val transport = UnreachableTransport()
         val coordinator = WearSosCoordinator(store, transport)
-        val fakeOutbox = FakeOutbox()
-        val meshRuntime =
-            MeshV2Runtime(
-                MeshV2Config(
-                    relayIdHex = "a".repeat(64),
-                    receiptVerifyPublicKeySpkiBase64 = "",
-                    isWatch = true,
-                ),
-            )
-        val fakeRadio = FakeBleMeshRadio()
-        val composer =
-            SosMessageComposer(
-                CryptoConfig(
-                    keyId = "dev-test-001",
-                    serverPublicKey = "BFu/Jxfj3txqvjTtUW7BTYK3iX0E/ysPPwPNk091o1c=",
-                ),
-            )
+        val fakeOutbox = WearTestOutbox()
+        val fakeRadio = WearTestBleMeshRadio()
 
         val viewModel =
-            WearSosViewModel(
-                companionCoordinator = coordinator,
-                companionTransport = transport,
-                meshRuntime = meshRuntime,
-                bleMeshRadio = fakeRadio,
-                sosComposer = composer,
+            testWearSosViewModel(
+                coordinator = coordinator,
+                transport = transport,
+                radio = fakeRadio,
                 outbox = fakeOutbox,
             )
 
@@ -98,90 +71,5 @@ class WearSosViewModelPhoneUnreachableTest {
         ) {
             sendCreateToPhone(payload, onSuccess, onFailure)
         }
-    }
-
-    private class FakeOutbox : OutboxQueueAdapter {
-        var enqueueCount = 0
-        var lastOrigin: String? = null
-
-        override suspend fun enqueue(
-            input: EnqueueInput,
-            nowMs: Long,
-        ): OutboxEntryMeta {
-            enqueueCount++
-            lastOrigin = input.origin
-            return OutboxEntryMeta(
-                sosId = input.sosId,
-                digest = input.digest,
-                origin = input.origin,
-                encryptedBlobBase64 = input.encryptedBlobBase64,
-                state = "LOCAL_SAVED",
-                retryAt = nowMs,
-                lastError = null,
-                peerReceivedCount = 0,
-                updatedAt = nowMs,
-            )
-        }
-
-        override suspend fun getByKey(
-            sosId: String,
-            digest: String,
-        ): OutboxEntryMeta? = null
-
-        override suspend fun setRetryAt(
-            sosId: String,
-            digest: String,
-            retryAt: Long,
-            reason: String,
-        ) {
-        }
-
-        override suspend fun setPeerReceived(
-            sosId: String,
-            digest: String,
-            count: Int,
-            nowMs: Long,
-        ) {
-        }
-
-        override suspend fun deleteEntry(
-            sosId: String,
-            digest: String,
-        ): Boolean = false
-    }
-
-    private class FakeBleMeshRadio : BleMeshRadio {
-        var startDiscoveryCount = 0
-
-        override fun startPeerDiscovery(foregroundVisible: Boolean): Result<Unit> {
-            startDiscoveryCount++
-            return Result.success(Unit)
-        }
-
-        override fun stopPeerDiscovery() {}
-
-        override fun refreshStatus(): BleRadioStatus =
-            BleRadioStatus(
-                bluetoothEnabled = true,
-                permissionsGranted = true,
-                locationServicesOk = true,
-                scanning = false,
-                advertising = false,
-                peerCount = 0,
-                gattState = GattUiConnectionState.NONE,
-                statusMessage = "test",
-            )
-
-        override fun connectFirstDiscoveredPeer(): Result<Unit> = Result.success(Unit)
-
-        override fun connectBestPeer(exclude: Set<String>): Result<String> = Result.success("test")
-
-        override fun connectedPeerId(): String? = null
-
-        override fun peerHops(): Map<String, Int> = emptyMap()
-
-        override fun disconnectPeerSession() {}
-
-        override fun tickGattReconnect(): Result<Unit>? = null
     }
 }

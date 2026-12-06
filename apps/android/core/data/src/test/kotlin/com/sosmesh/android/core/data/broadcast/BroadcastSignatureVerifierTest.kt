@@ -65,8 +65,9 @@ class BroadcastSignatureVerifierTest {
                 signature = "",
             )
 
+        val verifier = BroadcastSignatureVerifier(publicKeyBase64)
         val payload =
-            "BROADCAST|${broadcast.id}|${broadcast.title}|${broadcast.body}|${broadcast.severity}|${broadcast.createdAt}|${broadcast.expiresAt}|${broadcast.regionLat}|${broadcast.regionLng}|${broadcast.regionRadiusKm}"
+            "BROADCAST|${broadcast.id}|${broadcast.title}|${broadcast.body}|${broadcast.severity}|${broadcast.createdAt}|${broadcast.expiresAt}|${verifier.jsNumber(broadcast.regionLat!!)}|${verifier.jsNumber(broadcast.regionLng!!)}|${verifier.jsNumber(broadcast.regionRadiusKm!!)}"
         val sig = Signature.getInstance("Ed25519")
         sig.initSign(keyPair.private)
         sig.update(payload.toByteArray(Charsets.UTF_8))
@@ -74,7 +75,6 @@ class BroadcastSignatureVerifierTest {
         val signatureBase64 = Base64.encodeToString(signatureBytes, Base64.NO_WRAP)
 
         val broadcastWithSig = broadcast.copy(signature = signatureBase64)
-        val verifier = BroadcastSignatureVerifier(publicKeyBase64)
 
         assertTrue(verifier.verify(broadcastWithSig))
     }

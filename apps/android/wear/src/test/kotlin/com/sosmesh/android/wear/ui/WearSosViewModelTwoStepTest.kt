@@ -8,7 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -66,11 +66,11 @@ class WearSosViewModelTwoStepTest {
     }
 
     @Test
-    fun confirmSend_enqueuesOnce() = runTest {
+    fun confirmSend_enqueuesOnce() = runBlocking {
         viewModel.onSosPressStart()
         viewModel.onSosPressRelease()
         viewModel.onConfirmSend(nowMs = 42L)
-        // onConfirmSend continues on Dispatchers.IO; wait for the companion enqueue.
+        // onConfirmSend continues on Dispatchers.IO; wait in real time (not runTest virtual time).
         withTimeout(5_000) {
             while (coordinator.latestEntry() == null) {
                 delay(10)

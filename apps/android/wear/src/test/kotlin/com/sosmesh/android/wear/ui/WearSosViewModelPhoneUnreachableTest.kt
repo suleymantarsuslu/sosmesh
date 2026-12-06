@@ -6,9 +6,9 @@ import com.sosmesh.android.core.wear.companion.watch.WearSosCoordinator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -30,7 +30,7 @@ class WearSosViewModelPhoneUnreachableTest {
     }
 
     @Test
-    fun whenPhoneUnreachable_sendsViaMesh_showsCorrectStatus() = runTest {
+    fun whenPhoneUnreachable_sendsViaMesh_showsCorrectStatus() = runBlocking {
         val store = InMemoryWearOfflineQueueStore()
         val transport = UnreachableTransport()
         val coordinator = WearSosCoordinator(store, transport)
@@ -48,8 +48,13 @@ class WearSosViewModelPhoneUnreachableTest {
         viewModel.onSosPressStart()
         viewModel.onSosPressRelease()
         viewModel.onConfirmSend(nowMs = 100L)
+        // runTest virtual time would expire this wait before Dispatchers.IO finishes.
         withTimeout(5_000) {
-            while (fakeOutbox.enqueueCount < 1) {
+            while (
+                fakeOutbox.enqueueCount < 1 ||
+                    fakeOutbox.lastOrigin == null ||
+                    fakeRadio.startDiscoveryCount < 1
+            ) {
                 delay(10)
             }
         }

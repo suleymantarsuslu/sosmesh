@@ -5,10 +5,13 @@ import com.sosmesh.android.core.wear.companion.transport.WearCompanionTransport
 import com.sosmesh.android.core.wear.companion.watch.WearSosCoordinator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Before
@@ -16,11 +19,14 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WearSosViewModelPhoneUnreachableTest {
-    private val testDispatcher = StandardTestDispatcher()
-
     @Before
     fun setUp() {
-        Dispatchers.setMain(testDispatcher)
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -42,7 +48,11 @@ class WearSosViewModelPhoneUnreachableTest {
         viewModel.onSosPressStart()
         viewModel.onSosPressRelease()
         viewModel.onConfirmSend(nowMs = 100L)
-        advanceUntilIdle()
+        withTimeout(5_000) {
+            while (fakeOutbox.enqueueCount < 1) {
+                delay(10)
+            }
+        }
 
         viewModel.refreshStatus(nowMs = 101L)
 

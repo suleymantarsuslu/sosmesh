@@ -4,10 +4,13 @@ import com.sosmesh.android.core.wear.companion.queue.InMemoryWearOfflineQueueSto
 import com.sosmesh.android.core.wear.companion.transport.WearCompanionTransport
 import com.sosmesh.android.core.wear.companion.watch.WearSosCoordinator
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -63,10 +66,16 @@ class WearSosViewModelTwoStepTest {
     }
 
     @Test
-    fun confirmSend_enqueuesOnce() {
+    fun confirmSend_enqueuesOnce() = runTest {
         viewModel.onSosPressStart()
         viewModel.onSosPressRelease()
         viewModel.onConfirmSend(nowMs = 42L)
+        // onConfirmSend continues on Dispatchers.IO; wait for the companion enqueue.
+        withTimeout(5_000) {
+            while (coordinator.latestEntry() == null) {
+                delay(10)
+            }
+        }
         assertEquals(WearConfirmStep.IDLE, viewModel.confirmStep)
         assertNotNull(coordinator.latestEntry())
         assertEquals(1, store.listAll().size)

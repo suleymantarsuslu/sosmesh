@@ -2,13 +2,33 @@ import XCTest
 @testable import SOSMeshCore
 
 final class BroadcastRelayTests: XCTestCase {
-    func testBroadcastRelayedToPeerAndStored() {
+    private func sourceRoot() -> String {
+        if let envRoot = ProcessInfo.processInfo.environment["SOURCE_ROOT"] { return envRoot }
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0 ..< 5 { url.deleteLastPathComponent() }
+        return url.path
+    }
+
+    private func makeOutbox() throws -> (SosOutboxService, URL) {
+        let tmp = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("broadcast-relay-\(UUID().uuidString).json")
+        return (try SosOutboxService(storePath: tmp.path, sourceRoot: sourceRoot()), tmp)
+    }
+
+    func testBroadcastRelayedToPeerAndStored() throws {
         let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
         var notifiedBroadcast: ServerBroadcast?
         var verifyCallCount = 0
-        
+
+        let (outboxA, pathA) = try makeOutbox()
+        let (outboxB, pathB) = try makeOutbox()
+        defer {
+            try? FileManager.default.removeItem(at: pathA)
+            try? FileManager.default.removeItem(at: pathB)
+        }
+
         let nodeA = MeshV2Node(
-            outbox: NullSosOutboxService(),
+            outbox: outboxA,
             relayIdHex: "aaa",
             receiptKeySpkiBase64: "test",
             directory: nil,
@@ -20,9 +40,9 @@ final class BroadcastRelayTests: XCTestCase {
         }
         nodeA.broadcastNotifier = { _ in }
         nodeA.locationProvider = { (40.0, -74.0) }
-        
+
         let nodeB = MeshV2Node(
-            outbox: NullSosOutboxService(),
+            outbox: outboxB,
             relayIdHex: "bbb",
             receiptKeySpkiBase64: "test",
             directory: nil,
@@ -33,7 +53,7 @@ final class BroadcastRelayTests: XCTestCase {
             notifiedBroadcast = broadcast
         }
         nodeB.locationProvider = { (40.0, -74.0) }
-        
+
         let broadcast = ServerBroadcast(
             id: "test-broadcast",
             title: "Test Alert",
@@ -47,36 +67,38 @@ final class BroadcastRelayTests: XCTestCase {
             signature: "test-sig",
             hopsLeft: 8
         )
-        
+
         XCTAssertTrue(nodeA.broadcasts.put(broadcast, receivedAtMs: nowMs))
-        
+
         let taken = nodeA.takeBroadcastFor(peerId: "peer-b", nowMs: nowMs)
         XCTAssertNotNil(taken)
         XCTAssertEqual(taken?.hopsLeft, 7)
-        
+
         let secondTake = nodeA.takeBroadcastFor(peerId: "peer-b", nowMs: nowMs)
         XCTAssertNil(secondTake, "Should not offer same broadcast to same peer twice")
-        
+
         if let taken = taken {
             nodeB.onBroadcastFrame(taken, nowMs: nowMs)
         }
-        
+
         XCTAssertNotNil(notifiedBroadcast, "Notifier should be called")
         XCTAssertEqual(nodeB.broadcasts.ordered().count, 1, "Broadcast should be stored in node B")
         XCTAssertEqual(verifyCallCount, 1, "Verifier should be called once")
     }
-    
-    func testBroadcastRejectedWhenVerifierMissing() {
+
+    func testBroadcastRejectedWhenVerifierMissing() throws {
         let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
-        
+        let (outbox, path) = try makeOutbox()
+        defer { try? FileManager.default.removeItem(at: path) }
+
         let node = MeshV2Node(
-            outbox: NullSosOutboxService(),
+            outbox: outbox,
             relayIdHex: "aaa",
             receiptKeySpkiBase64: "test",
             directory: nil,
             nowMs: nowMs
         )
-        
+
         let broadcast = ServerBroadcast(
             id: "test-unverified",
             title: "Test",
@@ -90,17 +112,19 @@ final class BroadcastRelayTests: XCTestCase {
             signature: "sig",
             hopsLeft: 8
         )
-        
+
         node.onBroadcastFrame(broadcast, nowMs: nowMs)
-        
+
         XCTAssertEqual(node.broadcasts.ordered().count, 0, "Broadcast should be rejected when verifier is nil")
     }
-    
-    func testBroadcastWithZeroHopsNotOffered() {
+
+    func testBroadcastWithZeroHopsNotOffered() throws {
         let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
-        
+        let (outbox, path) = try makeOutbox()
+        defer { try? FileManager.default.removeItem(at: path) }
+
         let node = MeshV2Node(
-            outbox: NullSosOutboxService(),
+            outbox: outbox,
             relayIdHex: "aaa",
             receiptKeySpkiBase64: "test",
             directory: nil,
@@ -109,7 +133,7 @@ final class BroadcastRelayTests: XCTestCase {
         node.broadcastVerifier = { _ in true }
         node.broadcastNotifier = { _ in }
         node.locationProvider = { nil }
-        
+
         let broadcast = ServerBroadcast(
             id: "expired-broadcast",
             title: "Test",
@@ -123,19 +147,10 @@ final class BroadcastRelayTests: XCTestCase {
             signature: "sig",
             hopsLeft: 0
         )
-        
+
         XCTAssertTrue(node.broadcasts.put(broadcast, receivedAtMs: nowMs))
-        
+
         let taken = node.takeBroadcastFor(peerId: "peer-c", nowMs: nowMs)
         XCTAssertNil(taken, "Broadcast with zero hops should not be offered")
     }
-}
-
-final class NullSosOutboxService: SosOutboxService {
-    func listEntries() throws -> [OutboxEntryMeta] { [] }
-    func addEntry(sosId: String, digest: String, origin: String, encryptedBlobBase64: String, nowMs: Int64, expiresAtMs: Int64) throws {}
-    func removeEntry(sosId: String, digest: String) throws {}
-    func markPeerReceived(sosId: String, digest: String, nowMs: Int64) throws {}
-    func markServerAccepted(sosId: String, digest: String, fromState: String, nowMs: Int64) throws {}
-    func setRetryAt(sosId: String, digest: String, retryAtMs: Int64, lastError: String?) throws {}
 }

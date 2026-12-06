@@ -61,6 +61,18 @@ object BlePermissionMatrix {
         val union = linkedSetOf<String>()
         union += runtimePermissions(sdkInt).permissions
         union += manifestPermissions(sdkInt).permissions
+        // App-manifest declarations not requested at runtime by this matrix.
+        union += Manifest.permission.CAMERA
+        union += Manifest.permission.RECORD_AUDIO
+        if (sdkInt >= 33) {
+            union += Manifest.permission.READ_MEDIA_IMAGES
+        }
+        if (sdkInt <= 32) {
+            union += Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        // Location is always declared (no maxSdkVersion); runtime requests it only below API 31.
+        union += Manifest.permission.ACCESS_FINE_LOCATION
+        union += Manifest.permission.ACCESS_COARSE_LOCATION
         return PermissionSet(union)
     }
 }

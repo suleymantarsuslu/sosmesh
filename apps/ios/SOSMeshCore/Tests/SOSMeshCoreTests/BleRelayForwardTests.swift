@@ -188,11 +188,19 @@ final class BleRelayForwardTests: XCTestCase {
             try? FileManager.default.removeItem(at: sender.file)
             try? FileManager.default.removeItem(at: relay.file)
         }
-        for id in ["sos-a", "sos-b"] {
-            try enqueueOwn(sender, id: id, payload: envelope(id: id))
-            XCTAssertTrue(try sender.session.sendDueOutboxEntryIfReady(gattReady: true))
-            pump(sender: sender, relay: relay, clock: clock)
-        }
+        try enqueueOwn(sender, id: "sos-a", payload: envelope(id: "sos-a"))
+        XCTAssertTrue(try sender.session.sendDueOutboxEntryIfReady(gattReady: true))
+        pump(sender: sender, relay: relay, clock: clock)
+        // With fan-out (#189) a PEER_RECEIVED own entry stays due for the remaining peers, so
+        // sendDueOutboxEntryIfReady would pick sos-a again. Start the second transfer explicitly.
+        let payloadB = envelope(id: "sos-b")
+        try enqueueOwn(sender, id: "sos-b", payload: payloadB)
+        XCTAssertTrue(sender.session.sendPayload(
+            sosId: "sos-b",
+            digest: BleProtocol.calculateSHA256(payloadB).base64EncodedString(),
+            payload: payloadB
+        ))
+        pump(sender: sender, relay: relay, clock: clock)
         XCTAssertEqual(Set(relay.inbox.list().map(\.sosId)), ["sos-a", "sos-b"])
         XCTAssertEqual(try sender.outbox.listEntries().map(\.state), ["PEER_RECEIVED", "PEER_RECEIVED"])
     }

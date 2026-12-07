@@ -31,7 +31,7 @@ abstract class AppReleaseModule {
         ): com.sosmesh.android.meshv2.v2.MeshV2Config {
             val verifier = com.sosmesh.android.core.data.broadcast.BroadcastSignatureVerifier(publicKeyBase64)
             val notificationManager = com.sosmesh.android.core.data.broadcast.BroadcastNotificationManager(context)
-            
+
             return com.sosmesh.android.meshv2.v2.MeshV2Config(
                 relayIdHex = config.relayIdHex,
                 receiptVerifyPublicKeySpkiBase64 = config.receiptVerifyPublicKeySpkiBase64,
@@ -48,7 +48,7 @@ abstract class AppReleaseModule {
                             regionLng = broadcast.regionLng,
                             regionRadiusKm = broadcast.regionRadiusKm,
                             signature = broadcast.signature,
-                        )
+                        ),
                     )
                 },
                 broadcastNotifier = { broadcast ->
@@ -64,7 +64,7 @@ abstract class AppReleaseModule {
                             regionLng = broadcast.regionLng,
                             regionRadiusKm = broadcast.regionRadiusKm,
                             signature = broadcast.signature,
-                        )
+                        ),
                     )
                 },
                 locationProvider = {

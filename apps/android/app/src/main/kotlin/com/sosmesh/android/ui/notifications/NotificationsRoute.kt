@@ -31,7 +31,6 @@ import com.sosmesh.android.core.data.notifications.NotificationType
 import com.sosmesh.android.core.design.components.SosBadge
 import com.sosmesh.android.core.design.components.SosBadgeKind
 import com.sosmesh.android.core.design.components.SosScreenScaffold
-import com.sosmesh.android.core.design.components.SosScrollableScreenContent
 import com.sosmesh.android.core.design.components.SosStatusCard
 import com.sosmesh.android.core.design.theme.SosSpacing
 import java.text.SimpleDateFormat

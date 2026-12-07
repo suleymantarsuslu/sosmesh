@@ -55,8 +55,8 @@ class WearManifestReleaseGateTest {
                 Manifest.permission.POST_NOTIFICATIONS,
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION,
-                // androidx.core:core:1.12.0; prod applicationId is com.sosmesh.android
-                "com.sosmesh.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+                // androidx.core:core:1.12.0; name follows the flavor applicationId
+                "${BuildConfig.APPLICATION_ID}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
                 // known leak via firebase-messaging (core:data); separate decision pending
                 "com.google.android.c2dm.permission.RECEIVE",
                 // known leak via androidx.test:core (ui-test-junit4 on core:permissions runtime classpath); separate decision pending

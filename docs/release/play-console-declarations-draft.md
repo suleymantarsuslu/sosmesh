@@ -12,6 +12,9 @@ Bu belge kod tabanındaki gerçek izinleri ve veri akışını yansıtır; hukuk
 | Konum (GPS veya bilinmiyor) | Koşullu | Konum doğruluğu göstergesi | Metadata + şifreli payload | Aynı |
 | Bluetooth / cihaz radyo durumu | Evet (cihaz üzerinde) | Mesh aktarımı | Yerel olaylar; PII redakte log | Uygulama verisi temizleme (Settings metni) |
 | Kurulum relay kimliği (rastgele) | Evet | Upload dedup / abuse azaltma | HTTPS ingest meta | Yerel prefs |
+| Cihaz kimliği (`ANDROID_ID`) | Evet | Push token kaydı | HTTPS `/v1/device/push-tokens` | Yerel veri silmek sunucu `DevicePushToken` satırını silmez; kullanıcıya açık unregister API yok. Geçersiz token’lar FCM/APNs 404/410/UNREGISTERED ile düşer. Silme talepleri operatör paneli (`docs/legal/privacy-policy-draft.md`, ADR-013). |
+| Fotoğraf (kamera veya galeri) | Koşullu (kullanıcı eklerse) | SOS eki; operatör durumu anlaması | Yükleme jetonu ile ek yükleme | Sunucu retention ADR-013 |
+| Ses (sesli not) | Koşullu (kullanıcı kaydederse) | SOS eki; operatör durumu anlaması | Yükleme jetonu ile ek yükleme | Sunucu retention ADR-013 |
 | Crash raporları | Evet (yalnız cihazda dosya) | Tanılama | Yerel JSON, PII redakte | Uygulama verisi silinince |
 | Analytics / reklam SDK | **Hayır** | — | — | — |
 
@@ -28,6 +31,10 @@ Kaynak: `apps/android/app/src/main/AndroidManifest.xml`
 | `INTERNET` / `ACCESS_NETWORK_STATE` | Gönüllü röle modunda şifreli upload |
 | `FOREGROUND_SERVICE` + `CONNECTED_DEVICE` | Aktif röle oturumu bildirimi |
 | `POST_NOTIFICATIONS` | Röle / durum bildirimleri |
+| `CAMERA` | SOS’a fotoğraf eklemek için kamera |
+| `RECORD_AUDIO` | SOS’a sesli not eklemek için mikrofon |
+| `READ_MEDIA_IMAGES` (API 33+) | Galeriden SOS fotoğrafı seçimi |
+| `READ_EXTERNAL_STORAGE` (maxSdk 32) | API 32 ve altında galeri fotoğrafı seçimi |
 
 ## Play review notları (iç kullanım)
 

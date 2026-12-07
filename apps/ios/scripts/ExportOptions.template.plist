@@ -24,6 +24,8 @@
 		<string>__SOSMESH_WATCH_PROFILE_NAME__</string>
 		<key>__SOSMESH_BUNDLE_ID_WIDGETS__</key>
 		<string>__SOSMESH_WIDGET_PROFILE_NAME__</string>
+		<key>__SOSMESH_BUNDLE_ID_IOS_WIDGET__</key>
+		<string>__SOSMESH_IOS_WIDGET_PROFILE_NAME__</string>
 	</dict>
 	<key>destination</key>
 	<string>export</string>

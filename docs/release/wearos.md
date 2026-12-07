@@ -7,7 +7,7 @@ Bu belge **kod/yapılandırma hazırlığıdır**. Google Play başvurusu, gerç
 | Öğe | Değer |
 |-----|--------|
 | Gradle modül | `apps/android/wear` (`:wear`) |
-| `applicationId` | `com.sosmesh.android.wear` |
+| `applicationId` | `com.sosmesh.android` (telefon uygulamasıyla aynı; Wearable Data Layer için zorunlu). Namespace: `com.sosmesh.android.wear`. Flavor sonekleri: `.demo`, `.staging`. |
 | Companion çekirdek | `apps/android/core/wear-companion` |
 | Release AAB görevi | `bash scripts/wear-release-bundle.sh` → `:wear:bundleRelease` |
 | İmza (yalnız adlar) | `SOSMESH_WEAR_RELEASE_STORE_FILE`, `SOSMESH_WEAR_RELEASE_STORE_PASSWORD`, `SOSMESH_WEAR_RELEASE_KEY_ALIAS`, `SOSMESH_WEAR_RELEASE_KEY_PASSWORD` (env veya Gradle property; **repoya yazılmaz**) |
@@ -22,7 +22,7 @@ Dosya: `apps/android/wear/src/main/AndroidManifest.xml`
 | `android.hardware.type.watch` | Var | Wear-only APK |
 | `com.google.android.wearable.standalone` | **`false`** | SOSMesh saat **companion**; telefon uygulaması olmadan mesh/sunucu yolu yok |
 | `com.google.android.wearable` library | `required=true` | Wear OS platform |
-| İzinler | `WAKE_LOCK`, `VIBRATE` | Konum/BLE/INTERNET **yok** (telefonda) |
+| İzinler | `WAKE_LOCK`, `VIBRATE`, `INTERNET`, `ACCESS_NETWORK_STATE`, `BLUETOOTH_SCAN` / `CONNECT` / `ADVERTISE` (API 31+; SCAN `neverForLocation`), `BLUETOOTH` / `BLUETOOTH_ADMIN` (maxSdk 30), `FOREGROUND_SERVICE` + `CONNECTED_DEVICE`, `POST_NOTIFICATIONS`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Manifest ile birebir. Konum izni ve `LocationManager.PASSIVE_PROVIDER` son bilinen konum, bölgesel yayın eşlemesi için okunabilir (`WearMeshModule` `locationProvider`). Saat SOS compose yolu `LocationSource.UNKNOWN` kullanır (`WearSosViewModel`). |
 | Data Layer ACK servisi | `WearPhoneAckListenerService` exported | Telefon → saat ACK yolu |
 
 Otomatik kapı: `WearManifestReleaseGateTest` (Robolectric).
@@ -85,13 +85,15 @@ Doldurulunca **PASS uydurulmaz**; boş alanlar **NOT_TESTED** kalır.
 | Tam açıklama | Acil durumda iki adımlı onaylı SOS. Telefon kuyruğuna aktarım; bağımsız mesh rölesi yok. |
 | Kategori | Health & fitness veya Tools (ürün sahibi onayı) |
 | Gizlilik politikası URL | `docs/legal/privacy-policy-draft.md` → yayın URL’si **BLOCKED_APPROVAL** |
-| Veri güvenliği formu | Konum/sağlık **saatten toplanmaz**; SOS payload telefonda işlenir |
+| Veri güvenliği formu | Saat SOS gövdesi konum kaynağı `UNKNOWN`; sağlık verisi yok. Manifest konum izni + son bilinen konum bölgesel yayın için okunabilir. Fotoğraf/ses saatte yok; SOS asıl işleme eşli telefonda. |
 | Wear özelliği | Companion (standalone=false) |
 | Ekran görüntüleri | Yuvarlak + dikdörtgen — **NOT_TESTED** (cihazdan export) |
 
 ## Gizlilik beyanı özeti
 
-- Saat **PII/GPS toplamaz**; yalnızca SOS wire JSON’u telefona iletir.
+- Saat SOS compose yolunda konum kaynağı `UNKNOWN`’dır; GPS, SOS payload’ına yazılmaz.
+- Bölgesel yayın eşlemesi için `PASSIVE_PROVIDER` üzerinden son bilinen konum okunabilir (izin verilmişse).
+- Fotoğraf/mikrofon/galeri saatte yok; SOS asıl işleme eşli telefonda yapılır.
 - Röle/sunucu metni saatte görünmez.
 - Peer ACK ≠ operatör okundu.
 

@@ -1,7 +1,6 @@
 package com.sosmesh.android.wear
 
 import android.Manifest
-import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -83,14 +82,16 @@ class WearManifestReleaseGateTest {
             coarseAttrs!!.containsKey("maxSdkVersion"),
         )
 
-        val scanIndex = requested.indexOf(Manifest.permission.BLUETOOTH_SCAN)
-        assertTrue("BLUETOOTH_SCAN must be declared", scanIndex >= 0)
-        val permissionFlags = requireNotNull(info.requestedPermissionsFlags) {
-            "requestedPermissionsFlags missing"
-        }
+        val scanAttrs = usesPermissionAttributes(app, Manifest.permission.BLUETOOTH_SCAN)
+        assertNotNull("BLUETOOTH_SCAN must be in the merged manifest", scanAttrs)
+        val scanFlags =
+            (scanAttrs!!["usesPermissionFlags"] ?: scanAttrs["android:usesPermissionFlags"])
+                ?.split("|", ",")
+                ?.map { it.trim() }
+                .orEmpty()
         assertTrue(
-            "BLUETOOTH_SCAN must set usesPermissionFlags=neverForLocation",
-            (permissionFlags[scanIndex] and PackageInfo.REQUESTED_PERMISSION_NEVER_FOR_LOCATION) != 0,
+            "BLUETOOTH_SCAN must set usesPermissionFlags=neverForLocation in the merged manifest",
+            "neverForLocation" in scanFlags,
         )
 
         assertFalse(perms.contains(Manifest.permission.ACCESS_BACKGROUND_LOCATION))

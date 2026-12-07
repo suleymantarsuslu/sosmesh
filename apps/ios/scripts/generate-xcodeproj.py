@@ -113,6 +113,12 @@ WATCH_RESOURCES = [
 WATCH_WIDGET_RESOURCES = [
     "../watchos/SOSMeshWatchWidgets/PrivacyInfo.xcprivacy",
 ]
+# Complication strings live in the Watch app tree; reuse those file refs in the
+# widget Resources phase (do not duplicate PBXFileReference entries).
+WATCH_WIDGET_LOCALIZED_RESOURCES = [
+    "../watchos/SOSMeshWatch/en.lproj/Localizable.strings",
+    "../watchos/SOSMeshWatch/tr.lproj/Localizable.strings",
+]
 
 RESOURCES = [
     "SOSMesh/Info.plist",
@@ -596,7 +602,7 @@ for idx, p in enumerate(WATCH_RESOURCES):
     watch_res_build_files.append(bf)
 
 watch_widget_res_build_files = []
-for idx, p in enumerate(WATCH_WIDGET_RESOURCES):
+for idx, p in enumerate(WATCH_WIDGET_RESOURCES + WATCH_WIDGET_LOCALIZED_RESOURCES):
     bf = uid37(6650 + idx)
     label = p.split("/")[-1]
     lines.append(
@@ -828,7 +834,7 @@ def build_settings(
         "ONLY_ACTIVE_ARCH = YES;",
         "PRODUCT_NAME = " + ("SOSMeshTests" if test else "SOSMesh") + ";",
         "PRODUCT_BUNDLE_IDENTIFIER = "
-        + ("com.suleymantarsuslu.sosmesh.tests" if test else "$(SOSMESH_BUNDLE_ID_IOS)")
+        + ('com.suleymantarsuslu.sosmesh.tests' if test else '"$(SOSMESH_BUNDLE_ID_IOS)"')
         + ";",
         "CODE_SIGNING_ALLOWED = NO;",
         "CODE_SIGNING_REQUIRED = NO;",
@@ -863,7 +869,7 @@ def watch_build_settings(bundle_id: str, info_plist: str, product_name: str, ext
         "ONLY_ACTIVE_ARCH = YES;",
         f"PRODUCT_NAME = {product_name};",
         "PRODUCT_BUNDLE_IDENTIFIER = "
-        + ("$(SOSMESH_BUNDLE_ID_WIDGETS)" if extension else "$(SOSMESH_BUNDLE_ID_WATCH)")
+        + ('"$(SOSMESH_BUNDLE_ID_WIDGETS)"' if extension else '"$(SOSMESH_BUNDLE_ID_WATCH)"')
         + ";",
         "CODE_SIGNING_ALLOWED = NO;",
         "CODE_SIGNING_REQUIRED = NO;",
@@ -961,7 +967,7 @@ def ios_widget_build_settings() -> str:
         '"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;',
         "ONLY_ACTIVE_ARCH = YES;",
         "PRODUCT_NAME = SOSWidget;",
-        "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS_WIDGET);",
+        'PRODUCT_BUNDLE_IDENTIFIER = "$(SOSMESH_BUNDLE_ID_IOS_WIDGET)";',
         "CODE_SIGNING_ALLOWED = NO;",
         "CODE_SIGNING_REQUIRED = NO;",
         "MARKETING_VERSION = 1.0.0;",
@@ -997,14 +1003,14 @@ def _sub(text, old, new, count=None):
 
 def apply_watch_embedding(text):
     """Embed SOSMeshWatch.app in SOSMesh-iOS (Watch/) and set signing settings."""
-    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WIDGETS);",
-                "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WIDGETS);" + SIGNING)
-    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WATCH);",
-                "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WATCH);" + SIGNING + "\n\t\t\t\tSKIP_INSTALL = YES;")
-    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS_WIDGET);",
-                "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS_WIDGET);" + SIGNING)
-    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS);",
-                "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS);" + SIGNING)
+    text = _sub(text, 'PRODUCT_BUNDLE_IDENTIFIER = "$(SOSMESH_BUNDLE_ID_WIDGETS)";',
+                'PRODUCT_BUNDLE_IDENTIFIER = "$(SOSMESH_BUNDLE_ID_WIDGETS)";' + SIGNING)
+    text = _sub(text, 'PRODUCT_BUNDLE_IDENTIFIER = "$(SOSMESH_BUNDLE_ID_WATCH)";',
+                'PRODUCT_BUNDLE_IDENTIFIER = "$(SOSMESH_BUNDLE_ID_WATCH)";' + SIGNING + "\n\t\t\t\tSKIP_INSTALL = YES;")
+    text = _sub(text, 'PRODUCT_BUNDLE_IDENTIFIER = "$(SOSMESH_BUNDLE_ID_IOS_WIDGET)";',
+                'PRODUCT_BUNDLE_IDENTIFIER = "$(SOSMESH_BUNDLE_ID_IOS_WIDGET)";' + SIGNING)
+    text = _sub(text, 'PRODUCT_BUNDLE_IDENTIFIER = "$(SOSMESH_BUNDLE_ID_IOS)";',
+                'PRODUCT_BUNDLE_IDENTIFIER = "$(SOSMESH_BUNDLE_ID_IOS)";' + SIGNING)
     text = _sub(text, f"\t\t{fixture_copy_build_files[0]} /* ",
                 f"\t\t{WATCH_EMBED_BUILD_FILE} /* SOSMeshWatch.app in Embed Watch Content */ = {{isa = PBXBuildFile; fileRef = {watch_prod_ref} /* SOSMeshWatch.app */; settings = {{ATTRIBUTES = (RemoveHeadersOnCopy, ); }}; }};\n\t\t{fixture_copy_build_files[0]} /* ", 1)
     text = _sub(text, f"\t\t{fixture_copy_phase} /* Bundle transport fixture */ = {{",

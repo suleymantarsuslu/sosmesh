@@ -136,14 +136,14 @@ xcodebuild archive \
   CODE_SIGNING_REQUIRED=YES \
   DEVELOPMENT_TEAM="$SOSMESH_APPLE_TEAM_ID" \
   CODE_SIGN_IDENTITY="$SOSMESH_CODE_SIGN_IDENTITY" \
-  "${AUTH_ARGS[@]}"
+  ${AUTH_ARGS[@]+"${AUTH_ARGS[@]}"}
 
 echo "Exporting IPA…"
 xcodebuild -exportArchive \
   -archivePath "$ARCHIVE_PATH" \
   -exportPath "$EXPORT_PATH" \
   -exportOptionsPlist "$EXPORT_OPTS" \
-  "${AUTH_ARGS[@]}"
+  ${AUTH_ARGS[@]+"${AUTH_ARGS[@]}"}
 
 IPA=""
 for candidate in "$EXPORT_PATH"/SOSMesh.ipa "$EXPORT_PATH"/*.ipa; do

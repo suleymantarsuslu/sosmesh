@@ -13,6 +13,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.xmlpull.v1.XmlPullParser
+import org.xmlpull.v1.XmlPullParserFactory
+import java.io.File
+import java.io.FileInputStream
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = android.app.Application::class, packageName = "com.sosmesh.android.wear")
@@ -82,8 +86,13 @@ class WearManifestReleaseGateTest {
             coarseAttrs!!.containsKey("maxSdkVersion"),
         )
 
-        val scanAttrs = usesPermissionAttributes(app, Manifest.permission.BLUETOOTH_SCAN)
-        assertNotNull("BLUETOOTH_SCAN must be in the merged manifest", scanAttrs)
+        val scanAttrs = usesPermissionAttributesFromMergedManifestFile(
+            Manifest.permission.BLUETOOTH_SCAN,
+        )
+        assertNotNull(
+            "BLUETOOTH_SCAN must be in the merged manifest file",
+            scanAttrs,
+        )
         val scanFlags =
             (scanAttrs!!["usesPermissionFlags"] ?: scanAttrs["android:usesPermissionFlags"])
                 ?.split("|", ",")
@@ -130,6 +139,60 @@ class WearManifestReleaseGateTest {
             parser.close()
         }
         return null
+    }
+
+    private fun usesPermissionAttributesFromMergedManifestFile(
+        permission: String,
+    ): Map<String, String>? {
+        val file = mergedManifestFile()
+        val factory = XmlPullParserFactory.newInstance()
+        factory.isNamespaceAware = true
+        val parser = factory.newPullParser()
+        FileInputStream(file).use { input ->
+            parser.setInput(input, Charsets.UTF_8.name())
+            var event = parser.eventType
+            while (event != XmlPullParser.END_DOCUMENT) {
+                if (event == XmlPullParser.START_TAG && parser.name == "uses-permission") {
+                    val name =
+                        parser.getAttributeValue(ANDROID_NS, "name")
+                            ?: parser.getAttributeValue(null, "name")
+                    if (name == permission) {
+                        val attrs = mutableMapOf<String, String>()
+                        for (i in 0 until parser.attributeCount) {
+                            attrs[parser.getAttributeName(i)] = parser.getAttributeValue(i)
+                        }
+                        return attrs
+                    }
+                }
+                event = parser.next()
+            }
+        }
+        return null
+    }
+
+    private fun mergedManifestFile(): File {
+        val variant =
+            BuildConfig.FLAVOR +
+                BuildConfig.BUILD_TYPE.replaceFirstChar { ch ->
+                    if (ch.isLowerCase()) ch.titlecase(Locale.ROOT) else ch.toString()
+                }
+        val relative = "build/intermediates/merged_manifest/$variant/AndroidManifest.xml"
+        val userDir = File(System.getProperty("user.dir") ?: ".")
+        val candidates =
+            listOf(
+                File(relative),
+                File(userDir, relative),
+                File(userDir, "wear/$relative"),
+                File(userDir, "apps/android/wear/$relative"),
+            ).distinctBy { it.canonicalPath }
+        val found = candidates.firstOrNull { it.isFile }
+        if (found == null) {
+            fail(
+                "merged wear manifest missing for variant=$variant; looked in " +
+                    candidates.joinToString { it.absolutePath },
+            )
+        }
+        return found!!
     }
 
     private companion object {

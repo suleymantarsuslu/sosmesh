@@ -38,6 +38,8 @@ class RelayNoDecryptTest {
     }
 }
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class RelayDedupKeyTest {
     @Test
     fun registrar_producesStableSosIdAndDigestKey() =
@@ -45,7 +47,8 @@ class RelayDedupKeyTest {
             ThrowingOutbox.enqueueCalls = 0
             ThrowingOutbox.lastSosId = null
             ThrowingOutbox.lastDigest = null
-            val registrar = RelayEnvelopeRegistrar(ThrowingOutbox(), NoopUploadCommands())
+            val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+            val registrar = RelayEnvelopeRegistrar(ThrowingOutbox(), NoopUploadCommands(), RelayDeliveryCounter(context))
             val payload =
                 """
                 {"version":1,"id":"dup-15","envelope":{"timestamp":"2026-10-29T17:00:00Z","priority":1},"encryptedPayload":"cipher"}
@@ -149,7 +152,7 @@ class RelayRoomOutboxDedupTest {
                     javaClass.classLoader!!.getResourceAsStream("state-transitions.json")!!,
                 )
             val adapter = RoomOutboxQueueAdapter(db.outboxDao(), fixture.defaultRetentionMs, Dispatchers.IO)
-            val registrar = RelayEnvelopeRegistrar(adapter, NoopUploadCommands())
+            val registrar = RelayEnvelopeRegistrar(adapter, NoopUploadCommands(), RelayDeliveryCounter(context))
             val payload =
                 """
                 {"version":1,"id":"room-dup-15","envelope":{"timestamp":"2026-10-29T17:00:00Z","priority":1},"encryptedPayload":"cipher"}

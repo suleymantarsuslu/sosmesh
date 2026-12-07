@@ -30,7 +30,8 @@ class PeerDeliveryReceiveOrchestrationTest {
     @Before
     fun setUp() {
         outbox = RecordingOutbox()
-        registrar = RelayEnvelopeRegistrar(outbox, NoOpRelayUploadCommands)
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        registrar = RelayEnvelopeRegistrar(outbox, NoOpRelayUploadCommands, RelayDeliveryCounter(context))
         handler =
             relayHandler(
                 registrar = registrar,

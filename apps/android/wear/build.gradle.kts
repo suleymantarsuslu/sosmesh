@@ -7,13 +7,13 @@ plugins {
 
 android {
     namespace = "com.sosmesh.android.wear"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // Must equal the phone app id + signing for Wearable Data Layer delivery.
         applicationId = "com.sosmesh.android"
         minSdk = 30
-        targetSdk = 35
+        targetSdk = 36
         val phoneVersionCode = providers.gradleProperty("sosmesh.versionCode").get().toInt()
         val wearOffset = providers.gradleProperty("sosmesh.wearVersionCodeOffset").get().toInt()
         versionCode = wearOffset + phoneVersionCode

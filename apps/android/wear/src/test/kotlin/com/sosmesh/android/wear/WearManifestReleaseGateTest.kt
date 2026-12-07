@@ -33,15 +33,15 @@ class WearManifestReleaseGateTest {
 
         val requested = info.requestedPermissions?.toList().orEmpty()
         val perms = requested.toSet()
-        // Exact set declared by the wear manifest. PackageManager lists all
-        // uses-permission names, including those with maxSdkVersion (BLUETOOTH/ADMIN)
-        // and those with a non-filtering minSdkVersion (FGS connected-device).
+        // Exact set on API 33: wear manifest (maxSdk 30 BLUETOOTH/ADMIN omitted)
+        // plus RECEIVE_BOOT_COMPLETED merged from WorkManager via hilt-work.
         val expected =
             setOf(
                 Manifest.permission.WAKE_LOCK,
                 Manifest.permission.VIBRATE,
                 Manifest.permission.INTERNET,
                 Manifest.permission.ACCESS_NETWORK_STATE,
+                Manifest.permission.RECEIVE_BOOT_COMPLETED,
                 Manifest.permission.BLUETOOTH_SCAN,
                 Manifest.permission.BLUETOOTH_CONNECT,
                 Manifest.permission.BLUETOOTH_ADVERTISE,
@@ -50,8 +50,6 @@ class WearManifestReleaseGateTest {
                 Manifest.permission.POST_NOTIFICATIONS,
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION,
-                Manifest.permission.BLUETOOTH,
-                Manifest.permission.BLUETOOTH_ADMIN,
             )
         assertEquals(
             "unexpected wear permissions: extra=${perms - expected} missing=${expected - perms}",

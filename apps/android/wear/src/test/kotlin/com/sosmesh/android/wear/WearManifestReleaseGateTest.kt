@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -33,29 +34,35 @@ class WearManifestReleaseGateTest {
 
         val requested = info.requestedPermissions?.toList().orEmpty()
         val perms = requested.toSet()
-        // Exact set on API 33: wear manifest (maxSdk 30 BLUETOOTH/ADMIN omitted)
-        // plus RECEIVE_BOOT_COMPLETED merged from WorkManager via hilt-work.
+        // Robolectric PackageManager reads the merged prodDebug manifest.
+        // API 33 omits maxSdkVersion=30 entries (BLUETOOTH, BLUETOOTH_ADMIN).
         val expected =
             setOf(
                 Manifest.permission.WAKE_LOCK,
                 Manifest.permission.VIBRATE,
                 Manifest.permission.INTERNET,
                 Manifest.permission.ACCESS_NETWORK_STATE,
+                // work-runtime 2.9.0 via core:data / wear-companion
                 Manifest.permission.RECEIVE_BOOT_COMPLETED,
                 Manifest.permission.BLUETOOTH_SCAN,
                 Manifest.permission.BLUETOOTH_CONNECT,
                 Manifest.permission.BLUETOOTH_ADVERTISE,
                 Manifest.permission.FOREGROUND_SERVICE,
+                // not filtered by uses-permission minSdkVersion; declared for API 34+
                 Manifest.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE,
                 Manifest.permission.POST_NOTIFICATIONS,
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION,
+                // androidx.core:core:1.12.0; prod applicationId is com.sosmesh.android
+                "com.sosmesh.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             )
-        assertEquals(
-            "unexpected wear permissions: extra=${perms - expected} missing=${expected - perms}",
-            expected,
-            perms,
-        )
+        if (perms != expected) {
+            val extra = (perms - expected).sorted()
+            val missing = (expected - perms).sorted()
+            val msg = "unexpected wear permissions: extra=$extra missing=$missing"
+            System.err.println(msg)
+            fail(msg)
+        }
 
         val scanIndex = requested.indexOf(Manifest.permission.BLUETOOTH_SCAN)
         assertTrue("BLUETOOTH_SCAN must be declared", scanIndex >= 0)

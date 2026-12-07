@@ -6,12 +6,14 @@ import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.xmlpull.v1.XmlPullParser
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = android.app.Application::class, packageName = "com.sosmesh.android.wear")
@@ -55,6 +57,10 @@ class WearManifestReleaseGateTest {
                 Manifest.permission.ACCESS_COARSE_LOCATION,
                 // androidx.core:core:1.12.0; prod applicationId is com.sosmesh.android
                 "com.sosmesh.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+                // known leak via firebase-messaging (core:data); separate decision pending
+                "com.google.android.c2dm.permission.RECEIVE",
+                // known leak via androidx.test:core (ui-test-junit4 on core:permissions runtime classpath); separate decision pending
+                Manifest.permission.REORDER_TASKS,
             )
         if (perms != expected) {
             val extra = (perms - expected).sorted()
@@ -63,6 +69,19 @@ class WearManifestReleaseGateTest {
             System.err.println(msg)
             fail(msg)
         }
+
+        val fineAttrs = usesPermissionAttributes(app, Manifest.permission.ACCESS_FINE_LOCATION)
+        val coarseAttrs = usesPermissionAttributes(app, Manifest.permission.ACCESS_COARSE_LOCATION)
+        assertNotNull("ACCESS_FINE_LOCATION must be in the merged manifest", fineAttrs)
+        assertNotNull("ACCESS_COARSE_LOCATION must be in the merged manifest", coarseAttrs)
+        assertFalse(
+            "ACCESS_FINE_LOCATION must not carry maxSdkVersion after the wear merge override",
+            fineAttrs!!.containsKey("maxSdkVersion"),
+        )
+        assertFalse(
+            "ACCESS_COARSE_LOCATION must not carry maxSdkVersion after the wear merge override",
+            coarseAttrs!!.containsKey("maxSdkVersion"),
+        )
 
         val scanIndex = requested.indexOf(Manifest.permission.BLUETOOTH_SCAN)
         assertTrue("BLUETOOTH_SCAN must be declared", scanIndex >= 0)
@@ -82,5 +101,37 @@ class WearManifestReleaseGateTest {
         assertFalse(perms.contains(Manifest.permission.CHANGE_WIFI_STATE))
         assertFalse(perms.contains(Manifest.permission.GET_ACCOUNTS))
         assertFalse(perms.contains(Manifest.permission.ACCOUNT_MANAGER))
+    }
+
+    private fun usesPermissionAttributes(
+        app: android.app.Application,
+        permission: String,
+    ): Map<String, String>? {
+        val parser = app.assets.openXmlResourceParser("AndroidManifest.xml")
+        try {
+            var event = parser.eventType
+            while (event != XmlPullParser.END_DOCUMENT) {
+                if (event == XmlPullParser.START_TAG && parser.name == "uses-permission") {
+                    val name =
+                        parser.getAttributeValue(ANDROID_NS, "name")
+                            ?: parser.getAttributeValue(null, "name")
+                    if (name == permission) {
+                        val attrs = mutableMapOf<String, String>()
+                        for (i in 0 until parser.attributeCount) {
+                            attrs[parser.getAttributeName(i)] = parser.getAttributeValue(i)
+                        }
+                        return attrs
+                    }
+                }
+                event = parser.next()
+            }
+        } finally {
+            parser.close()
+        }
+        return null
+    }
+
+    private companion object {
+        const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
     }
 }

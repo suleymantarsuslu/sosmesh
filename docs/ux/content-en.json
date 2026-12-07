@@ -1290,7 +1290,7 @@
         "supportTitle": "Support contact",
         "supportBody": "A public support contact address has not been published yet. The support form on the operator panel help page is also not configured yet.",
         "liabilityTitle": "Limitation of liability",
-        "liabilityBody": "The software is provided “as is”; no commercial or life-safety claim is made before physical device field tests are completed (NOT_TESTED)."
+        "liabilityBody": "The software is provided “as is”; no commercial or life-safety claim is made before physical device field tests have finished (NOT_TESTED)."
       },
       "accountDeletion": {
         "title": "Account and data deletion",

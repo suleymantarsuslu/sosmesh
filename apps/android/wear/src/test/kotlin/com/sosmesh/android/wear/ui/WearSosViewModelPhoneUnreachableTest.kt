@@ -30,42 +30,43 @@ class WearSosViewModelPhoneUnreachableTest {
     }
 
     @Test
-    fun whenPhoneUnreachable_sendsViaMesh_showsCorrectStatus() = runBlocking {
-        val store = InMemoryWearOfflineQueueStore()
-        val transport = UnreachableTransport()
-        val coordinator = WearSosCoordinator(store, transport)
-        val fakeOutbox = WearTestOutbox()
-        val fakeRadio = WearTestBleMeshRadio()
+    fun whenPhoneUnreachable_sendsViaMesh_showsCorrectStatus() =
+        runBlocking {
+            val store = InMemoryWearOfflineQueueStore()
+            val transport = UnreachableTransport()
+            val coordinator = WearSosCoordinator(store, transport)
+            val fakeOutbox = WearTestOutbox()
+            val fakeRadio = WearTestBleMeshRadio()
 
-        val viewModel =
-            testWearSosViewModel(
-                coordinator = coordinator,
-                transport = transport,
-                radio = fakeRadio,
-                outbox = fakeOutbox,
-            )
+            val viewModel =
+                testWearSosViewModel(
+                    coordinator = coordinator,
+                    transport = transport,
+                    radio = fakeRadio,
+                    outbox = fakeOutbox,
+                )
 
-        viewModel.onSosPressStart()
-        viewModel.onSosPressRelease()
-        viewModel.onConfirmSend(nowMs = 100L)
-        // runTest virtual time would expire this wait before Dispatchers.IO finishes.
-        withTimeout(5_000) {
-            while (
-                fakeOutbox.enqueueCount < 1 ||
+            viewModel.onSosPressStart()
+            viewModel.onSosPressRelease()
+            viewModel.onConfirmSend(nowMs = 100L)
+            // runTest virtual time would expire this wait before Dispatchers.IO finishes.
+            withTimeout(5_000) {
+                while (
+                    fakeOutbox.enqueueCount < 1 ||
                     fakeOutbox.lastOrigin == null ||
                     fakeRadio.startDiscoveryCount < 1
-            ) {
-                delay(10)
+                ) {
+                    delay(10)
+                }
             }
+
+            viewModel.refreshStatus(nowMs = 101L)
+
+            assertEquals(1, fakeOutbox.enqueueCount)
+            assertEquals("wear_mesh", fakeOutbox.lastOrigin)
+            assertEquals(1, fakeRadio.startDiscoveryCount)
+            assertFalse(viewModel.showsFalseSuccess)
         }
-
-        viewModel.refreshStatus(nowMs = 101L)
-
-        assertEquals(1, fakeOutbox.enqueueCount)
-        assertEquals("wear_mesh", fakeOutbox.lastOrigin)
-        assertEquals(1, fakeRadio.startDiscoveryCount)
-        assertFalse(viewModel.showsFalseSuccess)
-    }
 
     private class UnreachableTransport : WearCompanionTransport {
         override fun isPhoneReachable(): Boolean = false

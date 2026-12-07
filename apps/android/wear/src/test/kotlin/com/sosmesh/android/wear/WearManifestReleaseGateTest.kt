@@ -86,9 +86,10 @@ class WearManifestReleaseGateTest {
             coarseAttrs!!.containsKey("maxSdkVersion"),
         )
 
-        val scanAttrs = usesPermissionAttributesFromMergedManifestFile(
-            Manifest.permission.BLUETOOTH_SCAN,
-        )
+        val scanAttrs =
+            usesPermissionAttributesFromMergedManifestFile(
+                Manifest.permission.BLUETOOTH_SCAN,
+            )
         assertNotNull(
             "BLUETOOTH_SCAN must be in the merged manifest file",
             scanAttrs,
@@ -141,9 +142,7 @@ class WearManifestReleaseGateTest {
         return null
     }
 
-    private fun usesPermissionAttributesFromMergedManifestFile(
-        permission: String,
-    ): Map<String, String>? {
+    private fun usesPermissionAttributesFromMergedManifestFile(permission: String): Map<String, String>? {
         val file = mergedManifestFile()
         val factory = XmlPullParserFactory.newInstance()
         factory.isNamespaceAware = true

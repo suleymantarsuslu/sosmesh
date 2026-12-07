@@ -4,11 +4,11 @@ import com.sosmesh.android.core.wear.companion.queue.InMemoryWearOfflineQueueSto
 import com.sosmesh.android.core.wear.companion.transport.WearCompanionTransport
 import com.sosmesh.android.core.wear.companion.watch.WearSosCoordinator
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -66,20 +66,21 @@ class WearSosViewModelTwoStepTest {
     }
 
     @Test
-    fun confirmSend_enqueuesOnce() = runBlocking {
-        viewModel.onSosPressStart()
-        viewModel.onSosPressRelease()
-        viewModel.onConfirmSend(nowMs = 42L)
-        // onConfirmSend continues on Dispatchers.IO; wait in real time (not runTest virtual time).
-        withTimeout(5_000) {
-            while (coordinator.latestEntry() == null) {
-                delay(10)
+    fun confirmSend_enqueuesOnce() =
+        runBlocking {
+            viewModel.onSosPressStart()
+            viewModel.onSosPressRelease()
+            viewModel.onConfirmSend(nowMs = 42L)
+            // onConfirmSend continues on Dispatchers.IO; wait in real time (not runTest virtual time).
+            withTimeout(5_000) {
+                while (coordinator.latestEntry() == null) {
+                    delay(10)
+                }
             }
+            assertEquals(WearConfirmStep.IDLE, viewModel.confirmStep)
+            assertNotNull(coordinator.latestEntry())
+            assertEquals(1, store.listAll().size)
         }
-        assertEquals(WearConfirmStep.IDLE, viewModel.confirmStep)
-        assertNotNull(coordinator.latestEntry())
-        assertEquals(1, store.listAll().size)
-    }
 
     @Test
     fun shortTapOnly_armedButNoDialogIfReleaseWithoutFullPress() {

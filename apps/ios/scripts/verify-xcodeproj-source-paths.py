@@ -1,13 +1,46 @@
 #!/usr/bin/env python3
-"""Verify every Swift PBXFileReference in SOSMesh.xcodeproj resolves to an on-disk file."""
+"""Verify Xcode project Swift file references and source-tree completeness.
+
+1) Every Swift PBXFileReference in SOSMesh.xcodeproj resolves to an on-disk file.
+2) Every .swift file under the app/widget/watch source trees is in a Sources
+   build phase of some target. Otherwise FAIL.
+
+Intentionally excluded trees (not globbed; documented so new files are not
+silently dropped):
+  - SOSMeshCore/: Swift package targets SOSMeshCore and SOSMeshCoreTests are
+    declared in SOSMeshCore/Package.swift, not in the Xcode generator lists.
+  - SOSMeshTests/: Xcode unit-test target membership is the curated
+    TEST_SOURCES list in generate-xcodeproj.py, not a folder glob.
+"""
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PBX = ROOT / "SOSMesh.xcodeproj" / "project.pbxproj"
+
+# Paths relative to apps/ios.
+SOURCE_SWIFT_TREES = [
+    "SOSMesh",
+    "CoreBLE",
+    "SOSWidget",
+    "../watchos/SOSMeshWatch",
+    "../watchos/SOSMeshWatchWidgets",
+]
+
+EXCLUDED_SWIFT_TREES = {
+    "SOSMeshCore": (
+        "Swift package: SOSMeshCore and SOSMeshCoreTests targets live in "
+        "SOSMeshCore/Package.swift, not in this Xcode project file lists."
+    ),
+    "SOSMeshTests": (
+        "Xcode unit-test target membership is the curated TEST_SOURCES list "
+        "in generate-xcodeproj.py, not a folder glob."
+    ),
+}
 
 
 def parse_objects(text: str) -> dict[str, dict]:
@@ -30,11 +63,18 @@ def parse_objects(text: str) -> dict[str, dict]:
         children: list[str] = []
         if children_m:
             children = re.findall(r"(A[A-Z0-9]+)", children_m.group(1))
+        file_ref_m = re.search(r"fileRef = (A[A-Z0-9]+)", body)
+        files_m = re.search(r"files = \(([^)]*)\);", body, re.DOTALL)
+        files: list[str] = []
+        if files_m:
+            files = re.findall(r"(A[A-Z0-9]+)", files_m.group(1))
         objects[oid] = {
             "isa": isa,
             "path": path,
             "sourceTree": source_tree,
             "children": children,
+            "fileRef": file_ref_m.group(1) if file_ref_m else None,
+            "files": files,
         }
     return objects
 
@@ -69,6 +109,29 @@ def resolve_file_path(file_id: str, objects: dict[str, dict], parents: dict[str,
     return ROOT / Path(*parts)
 
 
+def rel_to_root(path: Path) -> str:
+    return Path(os.path.relpath(path, ROOT)).as_posix()
+
+
+def swift_files_in_source_phases(objects: dict[str, dict], parents: dict[str, str]) -> set[str]:
+    in_sources: set[str] = set()
+    for obj in objects.values():
+        if obj["isa"] != "PBXSourcesBuildPhase":
+            continue
+        for build_file_id in obj["files"]:
+            build_file = objects.get(build_file_id)
+            if not build_file or build_file["isa"] != "PBXBuildFile":
+                continue
+            file_ref = build_file.get("fileRef")
+            if not file_ref:
+                continue
+            resolved = resolve_file_path(file_ref, objects, parents)
+            if resolved is None:
+                continue
+            in_sources.add(rel_to_root(resolved))
+    return in_sources
+
+
 def main() -> int:
     text = PBX.read_text(encoding="utf-8")
     objects = parse_objects(text)
@@ -82,21 +145,57 @@ def main() -> int:
         resolved = resolve_file_path(oid, objects, parents)
         if resolved is None:
             continue
-        rel = resolved.relative_to(ROOT)
-        checked.append(str(rel))
+        rel = rel_to_root(resolved)
+        checked.append(rel)
         if not resolved.is_file():
-            missing.append(str(rel))
+            missing.append(rel)
 
     checked.sort()
     print(f"Checked {len(checked)} Swift file reference(s) under {ROOT}")
     for path in checked:
-        status = "OK" if Path(ROOT / path).is_file() else "MISSING"
+        status = "OK" if (ROOT / path).is_file() else "MISSING"
         print(f"  [{status}] {path}")
 
     if missing:
         print(f"\nFAIL: {len(missing)} missing file(s)", file=sys.stderr)
         return 1
     print("\nOK: all Swift PBXFileReference paths exist on disk")
+
+    in_targets = swift_files_in_source_phases(objects, parents)
+    unlisted: list[str] = []
+    for tree in SOURCE_SWIFT_TREES:
+        root = ROOT / tree
+        if not root.is_dir():
+            print(f"FAIL: source tree does not exist: {tree}", file=sys.stderr)
+            return 1
+        for path in sorted(root.rglob("*.swift")):
+            rel = rel_to_root(path)
+            if rel not in in_targets:
+                unlisted.append(rel)
+
+    print("\nExplicitly excluded trees (not required to be Xcode generator sources):")
+    for name, reason in EXCLUDED_SWIFT_TREES.items():
+        print(f"  {name}: {reason}")
+        excluded_dir = ROOT / name
+        if excluded_dir.is_dir():
+            leftover = sorted(
+                rel_to_root(p)
+                for p in excluded_dir.rglob("*.swift")
+                if rel_to_root(p) not in in_targets
+            )
+            for item in leftover:
+                print(f"    - {item}")
+
+    if unlisted:
+        print(
+            f"\nFAIL: {len(unlisted)} source-tree Swift file(s) not in any target Sources phase:",
+            file=sys.stderr,
+        )
+        for item in unlisted:
+            print(f"  {item}", file=sys.stderr)
+        return 1
+
+    print("\nOK: every source-tree Swift file is in a target Sources phase")
     return 0
 
 

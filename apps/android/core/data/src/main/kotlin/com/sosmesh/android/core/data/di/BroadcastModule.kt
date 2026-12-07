@@ -22,7 +22,7 @@ object BroadcastModule {
     @Provides
     @Singleton
     fun provideBroadcastStore(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
     ): BroadcastStore = BroadcastStore(context)
 
     @Provides
@@ -32,12 +32,13 @@ object BroadcastModule {
         httpClient: OkHttpClient,
         @ApiBaseUrl apiBaseUrl: String,
         @BroadcastPublicKey publicKeyBase64: String,
-    ): BroadcastRepository = BroadcastRepository(
-        context = context,
-        httpClient = httpClient,
-        apiBaseUrl = apiBaseUrl,
-        publicKeyBase64 = publicKeyBase64,
-    )
+    ): BroadcastRepository =
+        BroadcastRepository(
+            context = context,
+            httpClient = httpClient,
+            apiBaseUrl = apiBaseUrl,
+            publicKeyBase64 = publicKeyBase64,
+        )
 
     @Provides
     @Singleton
@@ -79,7 +80,6 @@ object BroadcastModule {
             notificationManager = notificationManager,
             historyStore = historyStore,
         )
-
 }
 
 @javax.inject.Qualifier

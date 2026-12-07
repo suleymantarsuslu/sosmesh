@@ -6,7 +6,6 @@ import com.sosmesh.android.core.ble.GattUiConnectionState
 import com.sosmesh.android.core.data.sos.SosComposeRequest
 import com.sosmesh.android.core.data.sos.SosMessageComposer
 import com.sosmesh.android.core.wear.companion.queue.InMemoryWearOfflineQueueStore
-import com.sosmesh.android.core.wear.companion.sync.WearUserFacingPhase
 import com.sosmesh.android.core.wear.companion.transport.WearCompanionTransport
 import com.sosmesh.android.core.wear.companion.watch.WearSosCoordinator
 import com.sosmesh.android.meshv2.v2.CarryStore
@@ -33,45 +32,46 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class WearSosViewModelPhoneUnreachableTest {
     private val testDispatcher = StandardTestDispatcher()
-    
+
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
     }
 
     @Test
-    fun whenPhoneUnreachable_sendsViaMesh_showsCorrectStatus() = runTest {
-        val store = InMemoryWearOfflineQueueStore()
-        val transport = UnreachableTransport()
-        val coordinator = WearSosCoordinator(store, transport)
-        val fakeOutbox = FakeOutbox()
-        val fakeMeshNode = createFakeMeshNode()
-        val fakeMeshRuntime = FakeMeshRuntime(fakeMeshNode)
-        val fakeRadio = FakeBleMeshRadio()
-        val fakeComposer = FakeSosMessageComposer()
-        
-        val viewModel =
-            WearSosViewModel(
-                companionCoordinator = coordinator,
-                companionTransport = transport,
-                meshRuntime = fakeMeshRuntime,
-                bleMeshRadio = fakeRadio,
-                sosComposer = fakeComposer,
-                outbox = fakeOutbox,
-            )
+    fun whenPhoneUnreachable_sendsViaMesh_showsCorrectStatus() =
+        runTest {
+            val store = InMemoryWearOfflineQueueStore()
+            val transport = UnreachableTransport()
+            val coordinator = WearSosCoordinator(store, transport)
+            val fakeOutbox = FakeOutbox()
+            val fakeMeshNode = createFakeMeshNode()
+            val fakeMeshRuntime = FakeMeshRuntime(fakeMeshNode)
+            val fakeRadio = FakeBleMeshRadio()
+            val fakeComposer = FakeSosMessageComposer()
 
-        viewModel.onSosPressStart()
-        viewModel.onSosPressRelease()
-        viewModel.onConfirmSend(nowMs = 100L)
-        advanceUntilIdle()
-        
-        viewModel.refreshStatus(nowMs = 101L)
+            val viewModel =
+                WearSosViewModel(
+                    companionCoordinator = coordinator,
+                    companionTransport = transport,
+                    meshRuntime = fakeMeshRuntime,
+                    bleMeshRadio = fakeRadio,
+                    sosComposer = fakeComposer,
+                    outbox = fakeOutbox,
+                )
 
-        assertEquals(1, fakeOutbox.enqueueCount)
-        assertEquals("wear_mesh", fakeOutbox.lastOrigin)
-        assertEquals(1, fakeRadio.startDiscoveryCount)
-        assertFalse(viewModel.showsFalseSuccess)
-    }
+            viewModel.onSosPressStart()
+            viewModel.onSosPressRelease()
+            viewModel.onConfirmSend(nowMs = 100L)
+            advanceUntilIdle()
+
+            viewModel.refreshStatus(nowMs = 101L)
+
+            assertEquals(1, fakeOutbox.enqueueCount)
+            assertEquals("wear_mesh", fakeOutbox.lastOrigin)
+            assertEquals(1, fakeRadio.startDiscoveryCount)
+            assertFalse(viewModel.showsFalseSuccess)
+        }
 
     private fun createFakeMeshNode(): MeshV2Node =
         MeshV2Node(
@@ -211,4 +211,3 @@ class WearSosViewModelPhoneUnreachableTest {
             )
     }
 }
-

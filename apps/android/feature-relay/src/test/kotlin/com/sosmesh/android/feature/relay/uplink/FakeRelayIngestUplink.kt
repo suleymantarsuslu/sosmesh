@@ -9,7 +9,7 @@ class FakeRelayIngestUplink : RelayIngestUplink {
 
     @Volatile
     var uploadCallCount: Int = 0
-    
+
     @Volatile
     var onUpload: ((sosId: String, digest: String, blob: String, hopCount: Int) -> Unit)? = null
 

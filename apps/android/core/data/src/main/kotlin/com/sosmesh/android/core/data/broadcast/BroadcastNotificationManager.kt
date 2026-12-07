@@ -42,34 +42,40 @@ class BroadcastNotificationManager(private val context: Context) {
                 ).setAutoCancel(true)
 
         if (broadcast.kind == "relay_request") {
-            val enableIntent = Intent().setClassName(context, ACTION_RECEIVER_CLASS).apply {
-                action = ACTION_ENABLE_RELAY
-                putExtra(EXTRA_BROADCAST_ID, broadcast.id)
-            }
-            val enablePendingIntent = PendingIntent.getBroadcast(
-                context,
-                broadcast.id.hashCode(),
-                enableIntent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
+            val enableIntent =
+                Intent().setClassName(context, ACTION_RECEIVER_CLASS).apply {
+                    action = ACTION_ENABLE_RELAY
+                    putExtra(EXTRA_BROADCAST_ID, broadcast.id)
+                }
+            val enablePendingIntent =
+                PendingIntent.getBroadcast(
+                    context,
+                    broadcast.id.hashCode(),
+                    enableIntent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
 
-            val cancelIntent = Intent().setClassName(context, ACTION_RECEIVER_CLASS).apply {
-                action = ACTION_CANCEL
-                putExtra(EXTRA_BROADCAST_ID, broadcast.id)
-            }
-            val cancelPendingIntent = PendingIntent.getBroadcast(
-                context,
-                broadcast.id.hashCode() + 1,
-                cancelIntent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
+            val cancelIntent =
+                Intent().setClassName(context, ACTION_RECEIVER_CLASS).apply {
+                    action = ACTION_CANCEL
+                    putExtra(EXTRA_BROADCAST_ID, broadcast.id)
+                }
+            val cancelPendingIntent =
+                PendingIntent.getBroadcast(
+                    context,
+                    broadcast.id.hashCode() + 1,
+                    cancelIntent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
 
-            val enableText = context.getString(
-                context.resources.getIdentifier("broadcast_relay_request_action_enable", "string", context.packageName)
-            )
-            val cancelText = context.getString(
-                context.resources.getIdentifier("broadcast_relay_request_action_cancel", "string", context.packageName)
-            )
+            val enableText =
+                context.getString(
+                    context.resources.getIdentifier("broadcast_relay_request_action_enable", "string", context.packageName),
+                )
+            val cancelText =
+                context.getString(
+                    context.resources.getIdentifier("broadcast_relay_request_action_cancel", "string", context.packageName),
+                )
 
             builder.addAction(0, enableText, enablePendingIntent)
             builder.addAction(0, cancelText, cancelPendingIntent)
@@ -80,6 +86,7 @@ class BroadcastNotificationManager(private val context: Context) {
 
     companion object {
         private const val CHANNEL_ID = "broadcast_notifications"
+
         // The receiver lives in the app module, so it is addressed by class name.
         const val ACTION_RECEIVER_CLASS = "com.sosmesh.android.broadcast.BroadcastActionReceiver"
         const val ACTION_ENABLE_RELAY = "com.sosmesh.android.ENABLE_RELAY"

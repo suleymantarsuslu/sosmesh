@@ -29,7 +29,7 @@ class WearRelayToggleTest {
         val fakeMeshRuntime = FakeMeshRuntime(fakeMeshNode)
         val fakeRadio = FakeBleMeshRadio()
         val fakePermissions = FakePermissionFlowCoordinator()
-        
+
         val coordinator =
             WearMeshCoordinator(
                 context = context,
@@ -56,7 +56,7 @@ class WearRelayToggleTest {
         val fakeMeshRuntime = FakeMeshRuntime(fakeMeshNode)
         val fakeRadio = FakeBleMeshRadio()
         val fakePermissions = FakePermissionFlowCoordinator()
-        
+
         val coordinator =
             WearMeshCoordinator(
                 context = context,
@@ -82,7 +82,7 @@ class WearRelayToggleTest {
         val fakeMeshRuntime = FakeMeshRuntime(fakeMeshNode)
         val fakeRadio = FakeBleMeshRadio()
         val fakePermissions = FakePermissionFlowCoordinator(missing = listOf("BLUETOOTH_SCAN", "BLUETOOTH_CONNECT"))
-        
+
         val coordinator =
             WearMeshCoordinator(
                 context = context,

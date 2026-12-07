@@ -5,10 +5,10 @@ import com.sosmesh.contracts.meshv2.MeshRelayDropReason
 import com.sosmesh.contracts.meshv2.MeshRelayEnvelopeV2
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import java.time.Instant
 import java.util.Base64
 
@@ -35,11 +35,17 @@ sealed class ReceiveOutcome {
 
 sealed class BroadcastReceiveOutcome {
     data object Stored : BroadcastReceiveOutcome()
+
     data object AlreadySeen : BroadcastReceiveOutcome()
+
     data object Expired : BroadcastReceiveOutcome()
+
     data object MaxHops : BroadcastReceiveOutcome()
+
     data object Full : BroadcastReceiveOutcome()
+
     data object OutOfRegion : BroadcastReceiveOutcome()
+
     data class Invalid(val reason: String) : BroadcastReceiveOutcome()
 }
 
@@ -116,29 +122,33 @@ class MeshV2Node(
             else -> emptyList()
         }
 
-    fun onBroadcastFrame(broadcast: ServerBroadcast, nowMs: Long): BroadcastReceiveOutcome {
+    fun onBroadcastFrame(
+        broadcast: ServerBroadcast,
+        nowMs: Long,
+    ): BroadcastReceiveOutcome {
         if (broadcasts.contains(broadcast.id)) {
             return BroadcastReceiveOutcome.AlreadySeen
         }
-        
-        val expiresAt = try {
-            java.time.Instant.parse(broadcast.expiresAt).toEpochMilli()
-        } catch (e: Exception) {
-            return BroadcastReceiveOutcome.Invalid("bad expiresAt")
-        }
+
+        val expiresAt =
+            try {
+                java.time.Instant.parse(broadcast.expiresAt).toEpochMilli()
+            } catch (e: Exception) {
+                return BroadcastReceiveOutcome.Invalid("bad expiresAt")
+            }
         if (expiresAt <= nowMs) {
             return BroadcastReceiveOutcome.Expired
         }
-        
+
         if (broadcast.hopsLeft <= 0) {
             return BroadcastReceiveOutcome.MaxHops
         }
-        
+
         val verifier = broadcastVerifier ?: return BroadcastReceiveOutcome.Invalid("verifier_missing")
         if (!verifier(broadcast)) {
             return BroadcastReceiveOutcome.Invalid("signature_invalid")
         }
-        
+
         if (broadcast.regionLat != null && broadcast.regionLng != null && broadcast.regionRadiusKm != null) {
             val location = locationProvider?.invoke()
             if (location != null) {
@@ -149,20 +159,26 @@ class MeshV2Node(
                 }
             }
         }
-        
+
         broadcastNotifier?.invoke(broadcast)
-        
+
         if (!broadcasts.put(broadcast, nowMs)) {
             return BroadcastReceiveOutcome.Full
         }
         return BroadcastReceiveOutcome.Stored
     }
-    
-    private fun calculateDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+
+    private fun calculateDistance(
+        lat1: Double,
+        lon1: Double,
+        lat2: Double,
+        lon2: Double,
+    ): Double {
         val r = 6371.0
         val dLat = Math.toRadians(lat2 - lat1)
         val dLon = Math.toRadians(lon2 - lon1)
-        val a = kotlin.math.sin(dLat / 2) * kotlin.math.sin(dLat / 2) +
+        val a =
+            kotlin.math.sin(dLat / 2) * kotlin.math.sin(dLat / 2) +
                 kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) *
                 kotlin.math.sin(dLon / 2) * kotlin.math.sin(dLon / 2)
         val c = 2 * kotlin.math.atan2(kotlin.math.sqrt(a), kotlin.math.sqrt(1 - a))

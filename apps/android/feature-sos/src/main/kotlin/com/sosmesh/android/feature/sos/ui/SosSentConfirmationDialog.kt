@@ -197,7 +197,10 @@ fun SosSentConfirmationDialog(
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
                     )
-                    Text(text = stringResource(R.string.sos_delivered_modal_action_call112, emergencyNumber), modifier = Modifier.padding(start = SosSpacing.xs))
+                    Text(
+                        text = stringResource(R.string.sos_delivered_modal_action_call112, emergencyNumber),
+                        modifier = Modifier.padding(start = SosSpacing.xs),
+                    )
                 }
             }
         }

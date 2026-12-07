@@ -25,7 +25,7 @@ class SosDeliveryNotificationManager
     ) {
         internal val pendingSosIds = mutableSetOf<String>()
         private val notificationManager = NotificationManagerCompat.from(context)
-        private val _pendingDeliveryDialogs = mutableSetOf<String>()
+        private val pendingDeliveryDialogs = mutableSetOf<String>()
 
         init {
             createNotificationChannel()
@@ -54,8 +54,8 @@ class SosDeliveryNotificationManager
             pendingSosIds.remove(sosId)
 
             if (!openCaseTracker.hasShownDeliveryDialog(sosId)) {
-                synchronized(_pendingDeliveryDialogs) {
-                    _pendingDeliveryDialogs.add(sosId)
+                synchronized(pendingDeliveryDialogs) {
+                    pendingDeliveryDialogs.add(sosId)
                 }
             }
 
@@ -91,14 +91,14 @@ class SosDeliveryNotificationManager
         }
 
         fun getPendingDeliveryDialog(): String? {
-            synchronized(_pendingDeliveryDialogs) {
-                return _pendingDeliveryDialogs.firstOrNull()
+            synchronized(pendingDeliveryDialogs) {
+                return pendingDeliveryDialogs.firstOrNull()
             }
         }
 
         fun markDeliveryDialogShown(sosId: String) {
-            synchronized(_pendingDeliveryDialogs) {
-                _pendingDeliveryDialogs.remove(sosId)
+            synchronized(pendingDeliveryDialogs) {
+                pendingDeliveryDialogs.remove(sosId)
             }
             openCaseTracker.markDeliveryDialogShown(sosId)
         }

@@ -13,7 +13,6 @@ import java.util.Locale
 
 @RunWith(MockitoJUnitRunner::class)
 class EmergencyNumberProviderTest {
-
     @Mock
     private lateinit var mockContext: Context
 

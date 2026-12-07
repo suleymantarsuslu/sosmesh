@@ -41,7 +41,11 @@ class SosProfileStore
                 null
             }
 
-        private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+        private val json =
+            Json {
+                ignoreUnknownKeys = true
+                explicitNulls = false
+            }
 
         private val prefs: SharedPreferences by lazy {
             val masterKey =
@@ -118,7 +122,9 @@ class SosProfileStore
         private var sentThisSession = false
 
         private fun sha256Hex(s: String): String =
-            MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+            MessageDigest.getInstance(
+                "SHA-256",
+            ).digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
 
         companion object {
             private const val PREFS_FILE = "sosmesh_profile_secure"

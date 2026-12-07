@@ -18,13 +18,13 @@ class WearRelayViewModel
         private val coordinator: WearMeshCoordinator,
     ) : ViewModel() {
         private val prefs = context.getSharedPreferences("wear_relay_prefs", Context.MODE_PRIVATE)
-        
+
         var isRelayActive by mutableStateOf(loadRelayEnabled())
             private set
-        
+
         var errorMessage by mutableStateOf<String?>(null)
             private set
-        
+
         var missingPermissions by mutableStateOf<List<String>>(emptyList())
             private set
 
@@ -43,7 +43,7 @@ class WearRelayViewModel
         fun toggleRelay(enabled: Boolean) {
             errorMessage = null
             missingPermissions = emptyList()
-            
+
             if (enabled) {
                 val result = coordinator.startRelay()
                 if (result.isSuccess) {
@@ -60,9 +60,9 @@ class WearRelayViewModel
                 isRelayActive = false
             }
         }
-        
+
         private fun loadRelayEnabled(): Boolean = prefs.getBoolean("relay_enabled", false)
-        
+
         private fun saveRelayEnabled(enabled: Boolean) {
             prefs.edit().putBoolean("relay_enabled", enabled).apply()
         }

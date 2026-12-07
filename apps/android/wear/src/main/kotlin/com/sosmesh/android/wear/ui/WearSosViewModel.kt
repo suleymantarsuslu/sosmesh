@@ -19,7 +19,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Base64
-import java.util.UUID
 import javax.inject.Inject
 
 enum class WearConfirmStep {
@@ -92,16 +91,16 @@ class WearSosViewModel
             statusHeadline = "Gönderiliyor"
             statusDetail = "SOS hazırlanıyor..."
             userFacingPhase = WearUserFacingPhase.SENDING
-            
+
             viewModelScope.launch {
                 try {
                     submitSosViaMesh(nowMs)
-                    
+
                     if (companionTransport.isPhoneReachable()) {
                         val wire = companionCoordinator.buildCreateWire(nowMs)
                         companionCoordinator.submitConfirmed(wire, nowMs)
                     }
-                    
+
                     refreshStatus(nowMs)
                 } catch (e: Exception) {
                     statusHeadline = "Hata"
@@ -118,9 +117,10 @@ class WearSosViewModel
                         sosType = SosType.DIGER,
                         personCount = 1,
                         note = "",
-                        location = com.sosmesh.android.core.data.sos.LocationSnapshot(
-                            source = com.sosmesh.android.core.data.sos.LocationSource.UNKNOWN,
-                        ),
+                        location =
+                            com.sosmesh.android.core.data.sos.LocationSnapshot(
+                                source = com.sosmesh.android.core.data.sos.LocationSource.UNKNOWN,
+                            ),
                         languageTag = "tr",
                         nowMs = nowMs,
                         messageIdOverride = null,

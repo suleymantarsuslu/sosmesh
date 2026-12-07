@@ -15,9 +15,6 @@ import com.sosmesh.android.feature.relay.session.RelaySessionController
 import com.sosmesh.android.feature.relay.settings.RelayHourlyDataBudget
 import com.sosmesh.android.feature.relay.settings.RelaySettingsStore
 import com.sosmesh.android.feature.relay.upload.RelayUploadCommands
-import com.sosmesh.android.meshv2.MeshForwardQueue
-import com.sosmesh.android.meshv2.MeshRouteSelector
-import com.sosmesh.android.meshv2.MeshV2RelayCoordinator
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

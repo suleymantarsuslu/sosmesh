@@ -77,13 +77,19 @@ class MeshV2Runtime
                 val fresh = node.tombstones.all().filter { it.hopsLeft > 0 && it.messageKey !in sent }.take(TombstoneBatchV2.MAX_ITEMS)
                 if (fresh.isEmpty()) return null
                 fresh.forEach { sent += it.messageKey }
-                json.encodeToString(TombstoneBatchV2.serializer(), TombstoneBatchV2(items = fresh.map { it.copy(hopsLeft = it.hopsLeft - 1) }))
+                json.encodeToString(
+                    TombstoneBatchV2.serializer(),
+                    TombstoneBatchV2(items = fresh.map { it.copy(hopsLeft = it.hopsLeft - 1) }),
+                )
                     .toByteArray(Charsets.UTF_8)
             }
 
         private val broadcastPushedTo = HashMap<String, MutableSet<String>>()
 
-        fun takeBroadcastFor(peerId: String, nowMs: Long): ServerBroadcast? =
+        fun takeBroadcastFor(
+            peerId: String,
+            nowMs: Long,
+        ): ServerBroadcast? =
             synchronized(broadcastPushedTo) {
                 node.broadcasts.prune(nowMs)
                 val sent = broadcastPushedTo.getOrPut(peerId) { HashSet() }

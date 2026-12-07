@@ -144,7 +144,10 @@ class SosFormViewModel
             _uiState.update { it.copy(photoUri = uri) }
         }
 
-        fun setVoiceFile(file: java.io.File?, duration: Int = 0) {
+        fun setVoiceFile(
+            file: java.io.File?,
+            duration: Int = 0,
+        ) {
             _uiState.update { it.copy(voiceFile = file, voiceDuration = duration) }
         }
 
@@ -179,7 +182,10 @@ class SosFormViewModel
                     _uiState.update { it.copy(queuedUntilMs = decision.releaseAtMs) }
                 }
                 runCatching {
-                    performSaveAfterPreview(nowMs, queuedRetryAt = (decision as? com.sosmesh.android.meshv2.v2.SosRateLimiter.Decision.Queue)?.releaseAtMs)
+                    performSaveAfterPreview(
+                        nowMs,
+                        queuedRetryAt = (decision as? com.sosmesh.android.meshv2.v2.SosRateLimiter.Decision.Queue)?.releaseAtMs,
+                    )
                     replaced?.let { (id, digest) -> submitRepository.deleteIfUnsent(id, digest) }
                     if (decision is com.sosmesh.android.meshv2.v2.SosRateLimiter.Decision.Queue) {
                         rateLimiter.recordRelease(decision.releaseAtMs)
@@ -193,7 +199,10 @@ class SosFormViewModel
             }
         }
 
-        internal suspend fun performSaveAfterPreview(nowMs: Long, queuedRetryAt: Long? = null) {
+        internal suspend fun performSaveAfterPreview(
+            nowMs: Long,
+            queuedRetryAt: Long? = null,
+        ) {
             val state = _uiState.value
             val location = resolvedLocation(state)
             val personCount = SosDraftValidator.parsedPersonCount(state.toDraftInput())
@@ -210,7 +219,7 @@ class SosFormViewModel
                     ),
                     queuedRetryAt = queuedRetryAt,
                 )
-            
+
             state.photoUri?.let { uri ->
                 val file = java.io.File(uri.path ?: return@let)
                 if (file.exists()) {
@@ -236,7 +245,7 @@ class SosFormViewModel
                     )
                 }
             }
-            
+
             val delivery =
                 runCatching {
                     if (bleMeshReadiness.canRunBleMeshFeatures()) {
@@ -252,9 +261,9 @@ class SosFormViewModel
             lastOwnMessageId = composed.message.id
             lastOwnDigest = composed.digest
             lastOwnLeftDevice = delivery is SosPeerDeliveryKickResult.TransferStarted
-            
+
             openCaseTracker.markCaseOpen(composed.message.id, nowMs)
-            
+
             _uiState.update {
                 it.copy(
                     step = SosWizardStep.DONE,

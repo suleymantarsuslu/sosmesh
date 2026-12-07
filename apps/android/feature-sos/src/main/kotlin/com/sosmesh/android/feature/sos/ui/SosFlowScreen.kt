@@ -1,31 +1,33 @@
 package com.sosmesh.android.feature.sos.ui
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.ui.graphics.Color
-import com.sosmesh.android.core.design.components.SosBadge
-import com.sosmesh.android.core.design.components.SosBadgeKind
-import com.sosmesh.android.core.design.components.SosCall112Button
-import com.sosmesh.android.core.design.components.SosCard
-import com.sosmesh.android.core.design.components.SosPrimaryButton
-import com.sosmesh.android.core.design.components.SosSecondaryButton
-import com.sosmesh.android.core.design.theme.SosIosColors
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -37,27 +39,25 @@ import com.sosmesh.android.core.data.sos.DraftInvalidReason
 import com.sosmesh.android.core.data.sos.LocationFreshness
 import com.sosmesh.android.core.data.sos.LocationFreshnessTier
 import com.sosmesh.android.core.data.sos.LocationSnapshot
+import com.sosmesh.android.core.design.components.SosBadge
+import com.sosmesh.android.core.design.components.SosBadgeKind
+import com.sosmesh.android.core.design.components.SosCall112Button
+import com.sosmesh.android.core.design.components.SosCard
 import com.sosmesh.android.core.design.components.SosEmptyState
 import com.sosmesh.android.core.design.components.SosNot112Banner
+import com.sosmesh.android.core.design.components.SosPrimaryButton
 import com.sosmesh.android.core.design.components.SosScreenScaffold
 import com.sosmesh.android.core.design.components.SosScrollableScreenContent
+import com.sosmesh.android.core.design.components.SosSecondaryButton
 import com.sosmesh.android.core.design.components.SosStatusCard
 import com.sosmesh.android.core.design.emergency.EmergencyNumberProvider
+import com.sosmesh.android.core.design.theme.SosIosColors
 import com.sosmesh.android.core.design.theme.SosSpacing
 import com.sosmesh.android.core.model.SosType
 import com.sosmesh.android.feature.sos.R
 import com.sosmesh.android.feature.sos.SosFormUiState
 import com.sosmesh.android.feature.sos.SosPeerDeliveryHint
 import com.sosmesh.android.feature.sos.SosWizardStep
-import android.content.Context
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 
 @Composable
 fun SosFlowScreen(
@@ -135,7 +135,7 @@ fun SosFlowScreen(
                     contentModifier = contentModifier,
                 )
         }
-        
+
         if (state.showConfirmationDialog && state.savedMessageId != null) {
             SosSentConfirmationDialog(
                 sosId = state.savedMessageId,
@@ -144,7 +144,7 @@ fun SosFlowScreen(
                 onNavigateToStatus = onNavigateToStatus,
             )
         }
-        
+
         if (state.showDeliveredDialog) {
             SosDeliveredDialog(
                 onDismiss = onDismissDeliveredDialog,
@@ -350,14 +350,14 @@ private fun SosFollowupScreen(
     val emergencyNumber = EmergencyNumberProvider.getEmergencyNumber(context)
     SosScrollableScreenContent(contentModifier) {
         SosNot112Banner(disclaimerText = stringResource(R.string.sos_not112_disclaimer, emergencyNumber))
-        
+
         SosStatusCard {
             Text(
                 text = stringResource(R.string.sos_followup_description),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        
+
         SosCard {
             OutlinedTextField(
                 value = state.note,
@@ -367,7 +367,7 @@ private fun SosFollowupScreen(
                 modifier = Modifier.fillMaxWidth().testTag("sos_note"),
             )
         }
-        
+
         SosCard {
             MediaAttachmentSection(
                 hasPhoto = state.photoUri != null,
@@ -387,7 +387,7 @@ private fun SosFollowupScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        
+
         SosPrimaryButton(
             text = stringResource(R.string.sos_followup_send),
             onClick = onSendFollowup,

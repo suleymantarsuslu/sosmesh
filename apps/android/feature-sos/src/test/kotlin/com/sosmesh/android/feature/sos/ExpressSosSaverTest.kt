@@ -100,7 +100,7 @@ class ExpressSosSaverTest {
         runBlocking {
             val id1 = saver.save(nowMs = 1_700_000_000_000L)
             assertEquals(1, adapter.listAll().size)
-            
+
             val id2 = saver.save(nowMs = 1_700_000_001_000L)
             val all = adapter.listAll()
             assertEquals(1, all.size)
@@ -112,7 +112,7 @@ class ExpressSosSaverTest {
         runBlocking {
             val id1 = saver.save(nowMs = 1_700_000_000_000L)
             assertEquals(1, adapter.listAll().size)
-            
+
             val id2 = saver.save(nowMs = 1_700_000_000_000L + 25L * 3600_000L)
             val all = adapter.listAll()
             assertEquals(2, all.size)

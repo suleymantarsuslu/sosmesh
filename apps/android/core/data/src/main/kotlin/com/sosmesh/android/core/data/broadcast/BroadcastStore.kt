@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.time.Instant
 
 private val Context.broadcastDataStore by preferencesDataStore("broadcast_seen_cache")
 
@@ -15,9 +14,10 @@ class BroadcastStore(private val context: Context) {
     private val lastFetchKey = stringPreferencesKey("last_fetch")
 
     suspend fun isSeen(id: String): Boolean {
-        val seen = context.broadcastDataStore.data.map { prefs ->
-            prefs[seenKey]?.split(",")?.toSet() ?: emptySet()
-        }.first()
+        val seen =
+            context.broadcastDataStore.data.map { prefs ->
+                prefs[seenKey]?.split(",")?.toSet() ?: emptySet()
+            }.first()
         return seen.contains(id)
     }
 

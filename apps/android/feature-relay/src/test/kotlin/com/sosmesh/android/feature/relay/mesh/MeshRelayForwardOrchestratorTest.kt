@@ -11,10 +11,6 @@ import com.sosmesh.android.feature.relay.testBleMeshReadiness
 import com.sosmesh.android.feature.relay.testGrantAllBleMeshReadiness
 import com.sosmesh.android.feature.relay.testGrantAllPermissionCoordinator
 import com.sosmesh.android.feature.relay.testIoDispatcher
-import com.sosmesh.android.meshv2.MeshForwardQueue
-import com.sosmesh.android.meshv2.MeshRouteSelector
-import com.sosmesh.android.meshv2.MeshV2RelayAction
-import com.sosmesh.android.meshv2.MeshV2RelayCoordinator
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -63,7 +59,7 @@ class MeshRelayForwardOrchestratorTest {
         orchestrator =
             MeshRelayForwardOrchestrator(
                 outbox = outbox,
-                    meshV2 = meshV2,
+                meshV2 = meshV2,
                 engine = engine,
                 radio = radio,
                 permissions = testGrantAllPermissionCoordinator(),

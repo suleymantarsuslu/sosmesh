@@ -61,7 +61,11 @@ class SosSubmitFlowTest {
                 { null },
             )
         pendingStore = com.sosmesh.android.feature.sos.attachment.AttachmentPendingStore(context)
-        notificationManager = com.sosmesh.android.feature.sos.notification.SosDeliveryNotificationManager(context, com.sosmesh.android.feature.sos.OpenCaseTracker(context))
+        notificationManager =
+            com.sosmesh.android.feature.sos.notification.SosDeliveryNotificationManager(
+                context,
+                com.sosmesh.android.feature.sos.OpenCaseTracker(context),
+            )
     }
 
     @After

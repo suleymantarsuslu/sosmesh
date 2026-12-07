@@ -179,8 +179,7 @@ class BleTransferEngine
             sender.startTransfer(payload)
         }
 
-        fun receiverState(): TransferState =
-            receiverSessions.values.firstOrNull()?.receiver?.getState() ?: TransferState.IDLE
+        fun receiverState(): TransferState = receiverSessions.values.firstOrNull()?.receiver?.getState() ?: TransferState.IDLE
 
         override fun senderState(): TransferState = sender.getState()
 

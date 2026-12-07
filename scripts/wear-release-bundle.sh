@@ -23,7 +23,7 @@ mkdir -p "${ROOT}/reports"
     echo "SOSMESH_WEAR_RELEASE_STORE_FILE tanımsız — imzasız release AAB (BLOCKED_APPROVAL: Play upload anahtarı kullanıcı onayı)"
   fi
 
-  ./gradlew :wear:bundleProdRelease :wear:testDebugUnitTest --no-daemon
+  ./gradlew :wear:bundleProdRelease :wear:testProdDebugUnitTest --no-daemon
 
   AAB_DIR="${ANDROID_DIR}/wear/build/outputs/bundle/prodRelease"
   if compgen -G "${AAB_DIR}/*.aab" > /dev/null; then

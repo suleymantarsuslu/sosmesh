@@ -12,12 +12,12 @@ if (file("google-services.json").exists()) {
 
 android {
     namespace = "com.sosmesh.android"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.sosmesh.android"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = providers.gradleProperty("sosmesh.versionCode").get().toInt()
         versionName = providers.gradleProperty("sosmesh.versionName").get()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

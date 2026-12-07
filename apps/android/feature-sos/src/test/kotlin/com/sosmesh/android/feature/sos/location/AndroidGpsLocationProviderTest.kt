@@ -11,7 +11,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowApplication
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -39,15 +38,16 @@ class AndroidGpsLocationProviderTest {
     }
 
     @Test
-    fun requestLocationAsync_noPermission_returnsUnknown() = runBlocking {
-        val shadowApp = Shadows.shadowOf(context as android.app.Application)
-        shadowApp.denyPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION)
-        shadowApp.denyPermissions(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+    fun requestLocationAsync_noPermission_returnsUnknown() =
+        runBlocking {
+            val shadowApp = Shadows.shadowOf(context as android.app.Application)
+            shadowApp.denyPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION)
+            shadowApp.denyPermissions(android.Manifest.permission.ACCESS_COARSE_LOCATION)
 
-        val snapshot = provider.requestLocationAsync(timeoutMs = 100)
+            val snapshot = provider.requestLocationAsync(timeoutMs = 100)
 
-        assertEquals(LocationSource.UNKNOWN, snapshot.source)
-        assertEquals(null, snapshot.latitude)
-        assertEquals(null, snapshot.longitude)
-    }
+            assertEquals(LocationSource.UNKNOWN, snapshot.source)
+            assertEquals(null, snapshot.latitude)
+            assertEquals(null, snapshot.longitude)
+        }
 }

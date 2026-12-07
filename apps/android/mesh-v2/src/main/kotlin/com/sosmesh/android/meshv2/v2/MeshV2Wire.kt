@@ -97,7 +97,12 @@ data class ServerBroadcast(
 
 object MeshV2FrameCodec {
     fun isV2ControlFrame(bytes: ByteArray): Boolean =
-        bytes.isNotEmpty() && (bytes[0] == MeshV2Wire.TYPE_OFFER || bytes[0] == MeshV2Wire.TYPE_TOMBSTONE_REQUEST || bytes[0] == MeshV2Wire.TYPE_BROADCAST)
+        bytes.isNotEmpty() &&
+            (
+                bytes[0] == MeshV2Wire.TYPE_OFFER ||
+                    bytes[0] == MeshV2Wire.TYPE_TOMBSTONE_REQUEST ||
+                    bytes[0] == MeshV2Wire.TYPE_BROADCAST
+            )
 
     fun isV2AckFrame(bytes: ByteArray): Boolean =
         bytes.isNotEmpty() && (bytes[0] == MeshV2Wire.TYPE_OFFER_REPLY || bytes[0] == MeshV2Wire.TYPE_TOMBSTONE)

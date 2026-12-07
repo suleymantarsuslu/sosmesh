@@ -68,11 +68,11 @@ class SosPeerDeliveryOrchestrator
                         val allPeers = getAllDiscoveredPeerIds()
                         val delivered = peerRecordStore.getDeliveredPeers(sosId)
                         val remaining = allPeers - delivered
-                        
+
                         if (delivered.size == 1) {
                             outbox.updateState(sosId, digest, "PEER_RECEIVED", System.currentTimeMillis(), null)
                         }
-                        
+
                         if (remaining.isEmpty() && allPeers.isNotEmpty()) {
                             peerRecordStore.clearMessageRecords(sosId)
                             outbox.setRetryAt(sosId, digest, Long.MAX_VALUE, null)

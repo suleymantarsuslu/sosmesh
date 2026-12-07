@@ -34,13 +34,14 @@ class AndroidGpsLocationProvider(
             return LocationSnapshot.unknown()
         }
 
-        val freshLocation = withTimeoutOrNull(timeoutMs) {
-            if (Build.VERSION.SDK_INT >= 30) {
-                getCurrentLocationApi30()
-            } else {
-                null
+        val freshLocation =
+            withTimeoutOrNull(timeoutMs) {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    getCurrentLocationApi30()
+                } else {
+                    null
+                }
             }
-        }
 
         return freshLocation ?: getLastKnownLocationSync()
     }
@@ -48,11 +49,11 @@ class AndroidGpsLocationProvider(
     private fun hasLocationPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
             context,
-            Manifest.permission.ACCESS_FINE_LOCATION
+            Manifest.permission.ACCESS_FINE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(
                 context,
-                Manifest.permission.ACCESS_COARSE_LOCATION
+                Manifest.permission.ACCESS_COARSE_LOCATION,
             ) == PackageManager.PERMISSION_GRANTED
     }
 
@@ -75,7 +76,7 @@ class AndroidGpsLocationProvider(
                     latitude = it.latitude,
                     longitude = it.longitude,
                     accuracyMeters = it.accuracy.toDouble(),
-                    capturedAtMs = it.time
+                    capturedAtMs = it.time,
                 )
             } ?: LocationSnapshot.unknown()
         } catch (e: SecurityException) {
@@ -84,29 +85,30 @@ class AndroidGpsLocationProvider(
     }
 
     @androidx.annotation.RequiresApi(30)
-    private suspend fun getCurrentLocationApi30(): LocationSnapshot? = suspendCancellableCoroutine { continuation ->
-        try {
-            val provider = LocationManager.GPS_PROVIDER
-            if (!locationManager.isProviderEnabled(provider)) {
+    private suspend fun getCurrentLocationApi30(): LocationSnapshot? =
+        suspendCancellableCoroutine { continuation ->
+            try {
+                val provider = LocationManager.GPS_PROVIDER
+                if (!locationManager.isProviderEnabled(provider)) {
+                    continuation.resume(null)
+                    return@suspendCancellableCoroutine
+                }
+
+                locationManager.getCurrentLocation(
+                    provider,
+                    null,
+                    DirectExecutor,
+                    LocationConsumer(continuation),
+                )
+
+                continuation.invokeOnCancellation {
+                }
+            } catch (e: SecurityException) {
                 continuation.resume(null)
-                return@suspendCancellableCoroutine
+            } catch (e: Exception) {
+                continuation.resume(null)
             }
-
-            locationManager.getCurrentLocation(
-                provider,
-                null,
-                DirectExecutor,
-                LocationConsumer(continuation)
-            )
-
-            continuation.invokeOnCancellation {
-            }
-        } catch (e: SecurityException) {
-            continuation.resume(null)
-        } catch (e: Exception) {
-            continuation.resume(null)
         }
-    }
 
     private object DirectExecutor : Executor {
         override fun execute(command: Runnable) {
@@ -115,7 +117,7 @@ class AndroidGpsLocationProvider(
     }
 
     private class LocationConsumer(
-        private val continuation: CancellableContinuation<LocationSnapshot?>
+        private val continuation: CancellableContinuation<LocationSnapshot?>,
     ) : java.util.function.Consumer<Location?> {
         override fun accept(location: Location?) {
             if (continuation.isActive) {
@@ -125,9 +127,9 @@ class AndroidGpsLocationProvider(
                             latitude = it.latitude,
                             longitude = it.longitude,
                             accuracyMeters = it.accuracy.toDouble(),
-                            capturedAtMs = it.time
+                            capturedAtMs = it.time,
                         )
-                    }
+                    },
                 )
             }
         }

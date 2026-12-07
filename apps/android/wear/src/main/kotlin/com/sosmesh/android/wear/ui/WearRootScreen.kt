@@ -26,19 +26,21 @@ fun WearRootScreen(
     relayViewModel: WearRelayViewModel,
 ) {
     var currentScreen by remember { mutableStateOf(WearScreen.HOME) }
-    
+
     when (currentScreen) {
-        WearScreen.HOME -> WearHomeRoot(
-            viewModel = viewModel,
-            onNavigateToRelay = { currentScreen = WearScreen.RELAY },
-        )
-        WearScreen.RELAY -> WearRelayScreen(
-            isRelayActive = relayViewModel.isRelayActive,
-            errorMessage = relayViewModel.errorMessage,
-            missingPermissions = relayViewModel.missingPermissions,
-            onToggleRelay = relayViewModel::toggleRelay,
-            onBack = { currentScreen = WearScreen.HOME },
-        )
+        WearScreen.HOME ->
+            WearHomeRoot(
+                viewModel = viewModel,
+                onNavigateToRelay = { currentScreen = WearScreen.RELAY },
+            )
+        WearScreen.RELAY ->
+            WearRelayScreen(
+                isRelayActive = relayViewModel.isRelayActive,
+                errorMessage = relayViewModel.errorMessage,
+                missingPermissions = relayViewModel.missingPermissions,
+                onToggleRelay = relayViewModel::toggleRelay,
+                onBack = { currentScreen = WearScreen.HOME },
+            )
     }
 }
 

@@ -75,8 +75,7 @@ class PeerDeliveryReceiveOrchestrationTest {
             assertEquals(0, outbox.enqueued.size)
         }
 
-    private fun fixture(): String =
-        javaClass.classLoader!!.getResourceAsStream("valid-sos.json")!!.readBytes().decodeToString()
+    private fun fixture(): String = javaClass.classLoader!!.getResourceAsStream("valid-sos.json")!!.readBytes().decodeToString()
 
     private fun freshBareL2(): ByteArray = fixture().replace(FIXTURE_TS, java.time.Instant.now().toString()).toByteArray()
 

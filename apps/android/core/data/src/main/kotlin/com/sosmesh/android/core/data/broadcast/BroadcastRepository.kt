@@ -49,12 +49,13 @@ class BroadcastRepository(
 
                 if (broadcast.regionLat != null && broadcast.regionLng != null && broadcast.regionRadiusKm != null) {
                     if (currentLocation != null) {
-                        val distanceKm = calculateDistance(
-                            currentLocation.latitude,
-                            currentLocation.longitude,
-                            broadcast.regionLat,
-                            broadcast.regionLng,
-                        )
+                        val distanceKm =
+                            calculateDistance(
+                                currentLocation.latitude,
+                                currentLocation.longitude,
+                                broadcast.regionLat,
+                                broadcast.regionLng,
+                            )
                         if (distanceKm > broadcast.regionRadiusKm) continue
                     }
                 }
@@ -94,7 +95,12 @@ class BroadcastRepository(
         }
     }
 
-    private fun calculateDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    private fun calculateDistance(
+        lat1: Double,
+        lon1: Double,
+        lat2: Double,
+        lon2: Double,
+    ): Double {
         val r = 6371.0
         val dLat = Math.toRadians(lat2 - lat1)
         val dLon = Math.toRadians(lon2 - lon1)

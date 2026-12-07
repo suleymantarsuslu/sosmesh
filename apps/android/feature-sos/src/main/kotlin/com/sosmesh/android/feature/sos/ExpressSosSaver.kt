@@ -32,11 +32,12 @@ class ExpressSosSaver
                 submitRepository.deleteIfUnsent(lastExpressId!!, lastExpressDigest!!)
             }
 
-            val location = if (locationProvider is com.sosmesh.android.feature.sos.location.AndroidGpsLocationProvider) {
-                locationProvider.requestLocationAsync(timeoutMs = 2000)
-            } else {
-                locationProvider.currentLocation()
-            }
+            val location =
+                if (locationProvider is com.sosmesh.android.feature.sos.location.AndroidGpsLocationProvider) {
+                    locationProvider.requestLocationAsync(timeoutMs = 2000)
+                } else {
+                    locationProvider.currentLocation()
+                }
 
             val composed =
                 submitRepository.submit(
@@ -49,21 +50,22 @@ class ExpressSosSaver
                         nowMs = nowMs,
                     ),
                 )
-            
-            val delivery = if (bleMeshReadiness.canRunBleMeshFeatures()) {
-                peerDelivery.kickOffAfterLocalSave(nowMs, foregroundVisible = true)
-            } else {
-                null
-            }
-            
+
+            val delivery =
+                if (bleMeshReadiness.canRunBleMeshFeatures()) {
+                    peerDelivery.kickOffAfterLocalSave(nowMs, foregroundVisible = true)
+                } else {
+                    null
+                }
+
             lastExpressId = composed.message.id
             lastExpressDigest = composed.digest
             lastExpressLeftDevice = delivery is com.sosmesh.android.core.data.mesh.SosPeerDeliveryKickResult.TransferStarted
-            
+
             if (!hasOpenCase) {
                 openCaseTracker.markCaseOpen(composed.message.id, nowMs)
             }
-            
+
             return composed.message.id
         }
     }

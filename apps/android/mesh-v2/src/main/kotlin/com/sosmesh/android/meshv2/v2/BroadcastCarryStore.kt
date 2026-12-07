@@ -13,7 +13,10 @@ class BroadcastCarryStore(
 ) {
     private val carried = ConcurrentHashMap<String, CarriedBroadcast>()
 
-    fun put(broadcast: ServerBroadcast, receivedAtMs: Long): Boolean {
+    fun put(
+        broadcast: ServerBroadcast,
+        receivedAtMs: Long,
+    ): Boolean {
         if (carried.size >= maxCapacity && !carried.containsKey(broadcast.id)) {
             return false
         }
@@ -27,11 +30,12 @@ class BroadcastCarryStore(
         val now = System.currentTimeMillis()
         return carried.values
             .filter {
-                val expiresAt = try {
-                    java.time.Instant.parse(it.broadcast.expiresAt).toEpochMilli()
-                } catch (e: Exception) {
-                    now
-                }
+                val expiresAt =
+                    try {
+                        java.time.Instant.parse(it.broadcast.expiresAt).toEpochMilli()
+                    } catch (e: Exception) {
+                        now
+                    }
                 expiresAt > now
             }
             .sortedBy { it.receivedAtMs }
@@ -39,11 +43,12 @@ class BroadcastCarryStore(
 
     fun prune(nowMs: Long) {
         carried.values.removeIf {
-            val expiresAt = try {
-                java.time.Instant.parse(it.broadcast.expiresAt).toEpochMilli()
-            } catch (e: Exception) {
-                nowMs
-            }
+            val expiresAt =
+                try {
+                    java.time.Instant.parse(it.broadcast.expiresAt).toEpochMilli()
+                } catch (e: Exception) {
+                    nowMs
+                }
             expiresAt <= nowMs
         }
     }

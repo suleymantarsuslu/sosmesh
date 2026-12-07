@@ -46,13 +46,14 @@ class RelayUploadExecutor
             networkConnected: Boolean,
         ): RelayUploadRunSummary {
             val due = outboxReader.listDueOwnUpload(nowMs).toMutableList()
-            
+
             val serverAccepted = outboxReader.listServerAcceptedOwn(nowMs)
-            val serverAcceptedWithPendingAttachments = serverAccepted.filter { entry ->
-                pendingAttachmentQuery?.hasPendingAttachmentsWithoutToken(entry.sosId) == true
-            }
+            val serverAcceptedWithPendingAttachments =
+                serverAccepted.filter { entry ->
+                    pendingAttachmentQuery?.hasPendingAttachmentsWithoutToken(entry.sosId) == true
+                }
             due.addAll(serverAcceptedWithPendingAttachments)
-            
+
             if (due.isEmpty()) {
                 return RelayUploadRunSummary(0, 0, null, null, 0)
             }
@@ -85,11 +86,11 @@ class RelayUploadExecutor
                             nowMs,
                             null,
                         )
-                        
+
                         if (visibilityTracker?.isAppInForeground() == false) {
                             notificationManager?.notifyServerAccepted(entry.sosId)
                         }
-                        
+
                         result.uploadToken?.let { token ->
                             attachmentScheduler?.scheduleUploadsForMessage(
                                 sosId = entry.sosId,
@@ -97,7 +98,7 @@ class RelayUploadExecutor
                                 baseUrl = deriveBaseUrl(ingestConfig.ingestUrl),
                             )
                         }
-                        
+
                         outbox.setUploadRetryAt(
                             entry.sosId,
                             entry.digest,
@@ -226,7 +227,7 @@ class RelayUploadExecutor
                         )
                         hourlyBudget.recordSent(payloadBytes, nowMs)
                         uploaded++
-                        
+
                         if (entry.origin == "relay") {
                             deliveryCounter.markMessageDelivered(entry.sosId)
                         }
@@ -290,7 +291,7 @@ object UploadPriority {
         entries.sortedWith(
             compareBy<T> { if (it.origin == "relay") 1 else 0 }
                 .thenByDescending { if (it.origin == "relay") 0L else it.createdAtMs }
-                .thenBy { if (it.origin == "relay") it.createdAtMs else 0L }
+                .thenBy { if (it.origin == "relay") it.createdAtMs else 0L },
         )
 }
 

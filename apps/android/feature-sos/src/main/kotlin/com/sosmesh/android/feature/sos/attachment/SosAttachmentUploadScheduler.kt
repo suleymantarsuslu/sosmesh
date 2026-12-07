@@ -24,7 +24,7 @@ class SosAttachmentUploadScheduler
             baseUrl: String,
         ) {
             pendingStore.setUploadToken(sosId, uploadToken, baseUrl)
-            
+
             val pending = pendingStore.listBySosId(sosId)
             if (pending.isEmpty()) return
 
@@ -51,7 +51,7 @@ class SosAttachmentUploadScheduler
                 WorkManager.getInstance(context.applicationContext).enqueue(request)
             }
         }
-        
+
         fun retryPendingUploads() {
             val allPending = pendingStore.listAll()
             allPending.forEach { attachment ->

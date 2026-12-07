@@ -98,7 +98,12 @@ function PrivacyBody({ locale }: { locale: 'tr' | 'en' }) {
         <h2>{copy.contactTitle}</h2>
         <p>
           {copy.contactSecurityPrefix}{' '}
-          <a href="mailto:bilgi@edavam.com">bilgi@edavam.com</a>
+          <a
+            href="https://github.com/suleymantarsuslu/sosmesh/blob/main/SECURITY.md"
+            rel="noopener noreferrer"
+          >
+            {copy.contactSecurityLink}
+          </a>
           {copy.contactSecuritySuffix}
         </p>
         <p>{copy.contactSupportBody}</p>

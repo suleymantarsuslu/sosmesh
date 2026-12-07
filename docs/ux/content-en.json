@@ -1259,9 +1259,10 @@
         "rightsTitle": "Your rights",
         "rightsBody": "Organization representatives with a coordinator or administrator role can use the export and erase endpoints on a per-case basis. For account-less senders, the process is handled through support channels (to be clarified after M1).",
         "contactTitle": "Contact",
-        "contactSecurityPrefix": "To report a security vulnerability, do not open a public issue; email the details to",
-        "contactSecuritySuffix": " with the subject [SOSMesh security] (source: SECURITY.md).",
-        "contactSupportBody": "A general support contact address has not been published yet."
+        "contactSecurityPrefix": "To report a security vulnerability, do not open a public issue; the current address is published in",
+        "contactSecuritySuffix": " (use the subject [SOSMesh security]).",
+        "contactSupportBody": "A general support contact address has not been published yet.",
+        "contactSecurityLink": "SECURITY.md"
       },
       "terms": {
         "title": "Terms of Use",

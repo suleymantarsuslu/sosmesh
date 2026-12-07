@@ -1259,9 +1259,10 @@
         "rightsTitle": "Haklarınız",
         "rightsBody": "Koordinatör veya yönetici rolüne sahip kurum temsilcileri, vaka bazında export ve erase uçlarını kullanabilir. Hesapsız gönderenler için süreç destek kanalları üzerinden yürütülür (M1 sonrası netleştirilecek).",
         "contactTitle": "İletişim",
-        "contactSecurityPrefix": "Güvenlik açığı bildirimi: lütfen herkese açık bir issue açmayın; ayrıntıları",
-        "contactSecuritySuffix": " adresine, konu satırında [SOSMesh security] yazarak gönderin (kaynak: SECURITY.md).",
-        "contactSupportBody": "Genel destek iletişim adresi henüz yayımlanmamıştır."
+        "contactSecurityPrefix": "Güvenlik açığı bildirimi: lütfen herkese açık bir issue açmayın; güncel adresi",
+        "contactSecuritySuffix": " dosyasında yayımlanır (konu satırında [SOSMesh security] yazın).",
+        "contactSupportBody": "Genel destek iletişim adresi henüz yayımlanmamıştır.",
+        "contactSecurityLink": "SECURITY.md"
       },
       "terms": {
         "title": "Kullanım Koşulları",

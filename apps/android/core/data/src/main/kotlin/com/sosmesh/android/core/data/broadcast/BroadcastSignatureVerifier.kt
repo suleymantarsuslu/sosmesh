@@ -14,14 +14,16 @@ class BroadcastSignatureVerifier(publicKeyBase64: String) {
 
     fun verify(broadcast: ServerBroadcast): Boolean {
         return try {
-            val regionPart = if (broadcast.regionLat != null && broadcast.regionLng != null && broadcast.regionRadiusKm != null) {
-                "|${jsNumber(broadcast.regionLat)}|${jsNumber(broadcast.regionLng)}|${jsNumber(broadcast.regionRadiusKm)}"
-            } else {
-                ""
-            }
+            val regionPart =
+                if (broadcast.regionLat != null && broadcast.regionLng != null && broadcast.regionRadiusKm != null) {
+                    "|${jsNumber(broadcast.regionLat)}|${jsNumber(broadcast.regionLng)}|${jsNumber(broadcast.regionRadiusKm)}"
+                } else {
+                    ""
+                }
             val kindPart = if (broadcast.kind == "relay_request") "|relay_request" else ""
             val payload =
-                "BROADCAST|${broadcast.id}|${broadcast.title}|${broadcast.body}|${broadcast.severity}|${broadcast.createdAt}|${broadcast.expiresAt}$regionPart$kindPart"
+                "BROADCAST|${broadcast.id}|${broadcast.title}|${broadcast.body}|" +
+                    "${broadcast.severity}|${broadcast.createdAt}|${broadcast.expiresAt}$regionPart$kindPart"
             val signatureBytes = Base64.decode(broadcast.signature, Base64.NO_WRAP)
             val key = rawPublicKey ?: return false
             Ed25519Verify(key).verify(signatureBytes, payload.toByteArray(Charsets.UTF_8))

@@ -22,14 +22,14 @@ class WearMeshCoordinator
 
         fun startRelay(): Result<Unit> {
             if (relayActive) return Result.success(Unit)
-            
+
             meshRuntime.node.relayEnabled = true
             val radioResult = bleMeshRadio.startPeerDiscovery(foregroundVisible = false)
             if (radioResult.isFailure) {
                 meshRuntime.node.relayEnabled = false
                 return radioResult
             }
-            
+
             val intent =
                 Intent(context, WearMeshForegroundService::class.java).apply {
                     action = WearMeshForegroundService.ACTION_START
@@ -41,10 +41,10 @@ class WearMeshCoordinator
 
         fun stopRelay() {
             if (!relayActive) return
-            
+
             meshRuntime.node.relayEnabled = false
             bleMeshRadio.stopPeerDiscovery()
-            
+
             val intent =
                 Intent(context, WearMeshForegroundService::class.java).apply {
                     action = WearMeshForegroundService.ACTION_STOP

@@ -30,7 +30,8 @@ class PeerDeliveryReceiveOrchestrationTest {
     @Before
     fun setUp() {
         outbox = RecordingOutbox()
-        registrar = RelayEnvelopeRegistrar(outbox, NoOpRelayUploadCommands)
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        registrar = RelayEnvelopeRegistrar(outbox, NoOpRelayUploadCommands, RelayDeliveryCounter(context))
         handler =
             relayHandler(
                 registrar = registrar,
@@ -74,8 +75,7 @@ class PeerDeliveryReceiveOrchestrationTest {
             assertEquals(0, outbox.enqueued.size)
         }
 
-    private fun fixture(): String =
-        javaClass.classLoader!!.getResourceAsStream("valid-sos.json")!!.readBytes().decodeToString()
+    private fun fixture(): String = javaClass.classLoader!!.getResourceAsStream("valid-sos.json")!!.readBytes().decodeToString()
 
     private fun freshBareL2(): ByteArray = fixture().replace(FIXTURE_TS, java.time.Instant.now().toString()).toByteArray()
 

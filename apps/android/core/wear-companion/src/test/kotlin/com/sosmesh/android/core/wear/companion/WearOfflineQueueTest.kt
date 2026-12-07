@@ -40,14 +40,18 @@ class WearOfflineQueueTest {
                 createdAtMs = 1L,
             )
         queue.enqueueOrGetExisting(wire, nowMs = 1L, phoneReachable = false)
+        val stored = store.get("msg-2")
+        // Queue must stay PHONE_UNREACHABLE until a phone ACK arrives.
+        assertEquals(WearOutboundWireStatus.PHONE_UNREACHABLE, stored!!.status)
         val display =
             WearStateSyncEngine.fromOutbound(
-                entry = store.get("msg-2"),
+                entry = stored,
                 lastAck = null,
                 watchConnectedToPhone = false,
                 nowMs = 2L,
             )
-        assertEquals(WearUserFacingPhase.PHONE_UNREACHABLE, display.phase)
+        // f0b7fa20 maps that status to SENDING (mesh send without a paired phone).
+        assertEquals(WearUserFacingPhase.SENDING, display.phase)
         assertFalse(display.showsFalseSuccess)
     }
 

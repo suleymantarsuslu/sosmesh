@@ -14,7 +14,10 @@ class BroadcastActionReceiver : BroadcastReceiver() {
     @Inject
     lateinit var relayController: RelayController
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         val broadcastId = intent.getStringExtra(BroadcastNotificationManager.EXTRA_BROADCAST_ID) ?: return
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 

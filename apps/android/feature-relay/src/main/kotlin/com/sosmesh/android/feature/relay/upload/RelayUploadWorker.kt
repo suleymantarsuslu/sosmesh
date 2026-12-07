@@ -36,11 +36,11 @@ class RelayUploadWorker
                     networkConnected = networkConnected,
                     battery = batteryReader.read(),
                 )
-            
+
             if (networkConnected && (ownSummary.uploaded > 0 || relaySummary.uploaded > 0)) {
                 deliveryStatusSync.syncPendingCarriedMessages()
             }
-            
+
             val ownRetry = ownSummary.scheduledRetryMs
             val relayRetry = relaySummary.scheduledRetryMs
             val earliestRetry =

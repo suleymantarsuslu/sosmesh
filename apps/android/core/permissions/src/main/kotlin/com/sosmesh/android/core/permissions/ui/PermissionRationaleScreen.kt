@@ -11,9 +11,9 @@ import androidx.compose.ui.res.stringResource
 import com.sosmesh.android.core.design.components.SosMeshLogo
 import com.sosmesh.android.core.design.components.SosNot112Banner
 import com.sosmesh.android.core.design.components.SosPrimaryButton
-import com.sosmesh.android.core.design.components.SosSecondaryButton
 import com.sosmesh.android.core.design.components.SosScreenScaffold
 import com.sosmesh.android.core.design.components.SosScrollableScreenContent
+import com.sosmesh.android.core.design.components.SosSecondaryButton
 import com.sosmesh.android.core.design.theme.SosSpacing
 import com.sosmesh.android.core.permissions.PermissionRequestOutcome
 import com.sosmesh.android.core.permissions.R

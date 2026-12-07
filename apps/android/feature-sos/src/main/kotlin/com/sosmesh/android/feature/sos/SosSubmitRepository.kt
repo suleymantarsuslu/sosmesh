@@ -32,20 +32,24 @@ class SosSubmitRepository
                 if (row.state == "LOCAL_SAVED" && row.lastError?.startsWith("http_") != true) outbox.deleteEntry(sosId, digest) else false
             }
 
-        suspend fun submit(request: SosComposeRequest, queuedRetryAt: Long? = null): ComposedSosMessage =
+        suspend fun submit(
+            request: SosComposeRequest,
+            queuedRetryAt: Long? = null,
+        ): ComposedSosMessage =
             withContext(ioDispatcher) {
                 // mesh-v2 inner payload; if the secure store is unavailable, fall back to v1 inner (SOS never blocked).
                 val sender = request.sender ?: senderContext.nextSenderContextOrNull()
                 val composed = composer.compose(request.copy(sender = sender))
-                val entry = outbox.enqueue(
-                    EnqueueInput(
-                        sosId = composed.message.id,
-                        digest = composed.digest,
-                        origin = "android",
-                        encryptedBlobBase64 = composed.encryptedBlobBase64,
-                    ),
-                    request.nowMs,
-                )
+                val entry =
+                    outbox.enqueue(
+                        EnqueueInput(
+                            sosId = composed.message.id,
+                            digest = composed.digest,
+                            origin = "android",
+                            encryptedBlobBase64 = composed.encryptedBlobBase64,
+                        ),
+                        request.nowMs,
+                    )
                 if (queuedRetryAt != null && queuedRetryAt > request.nowMs) {
                     outbox.setRetryAt(entry.sosId, entry.digest, queuedRetryAt, "rate_limited")
                 }

@@ -95,9 +95,13 @@
 		A3780010000000000000001 = {isa = PBXGroup; children = (A3100480000000000000001 /* SOSMeshWatchApp.swift */, A3100490000000000000001 /* WatchAppModel.swift */, A3100500000000000000001 /* WatchRootView.swift */, A3100510000000000000001 /* WatchSessionBridge.swift */, A3100520000000000000001 /* EmergencyNumberProvider.swift */); name = SOSMeshWatch; path = ../watchos/SOSMeshWatch; sourceTree = "<group>"; };
 		A3780020000000000000001 = {isa = PBXGroup; children = (A3100530000000000000001 /* SOSMeshWatchWidgetsBundle.swift */, A3100540000000000000001 /* SOSMeshComplicationWidget.swift */); name = SOSMeshWatchWidgets; path = ../watchos/SOSMeshWatchWidgets; sourceTree = "<group>"; };
 		A3880010000000000000001 = {isa = PBXGroup; children = (A3100550000000000000001 /* SOSWidget.swift */, A3100560000000000000001 /* SOSWidgetBundle.swift */, A3100710000000000000001 /* Info.plist */, A3100720000000000000001 /* Localizable.strings */, A3100730000000000000001 /* Localizable.strings */); path = SOSWidget; sourceTree = "<group>"; };
+		A3198010000000000000001 /* Release-Demo.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Release-Demo.xcconfig"; sourceTree = "<group>"; };
+		A3198020000000000000001 /* Release-Staging.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Release-Staging.xcconfig"; sourceTree = "<group>"; };
+		A3198030000000000000001 /* Release-Prod.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Release-Prod.xcconfig"; sourceTree = "<group>"; };
+		A3180100000000000000001 /* Config */ = {isa = PBXGroup; children = (A3198010000000000000001 /* Release-Demo.xcconfig */, A3198020000000000000001 /* Release-Staging.xcconfig */, A3198030000000000000001 /* Release-Prod.xcconfig */); path = Config; sourceTree = "<group>"; };
 		A3180020000000000000001 = {isa = PBXGroup; children = (A3100010000000000000001 /* SOSMeshApp.swift */, A3100020000000000000001 /* AppModel.swift */, A3100030000000000000001 /* RootTabView.swift */, A3180040000000000000001 /* Features */, A3180060000000000000001 /* DesignSystem */, A3780030000000000000001 /* Companion */, A3180070000000000000001 /* Permissions */, A3180080000000000000001 /* Crypto */, A3180090000000000000001 /* Storage */, A3100600000000000000001 /* Localizable.strings */, A3100610000000000000001 /* Localizable.strings */, A3100640000000000000001 /* Assets.xcassets */, A3100570000000000000001 /* Info.plist */, A3100580000000000000001 /* SOSMesh.entitlements */, A3100590000000000000001 /* PrivacyInfo.xcprivacy */); path = SOSMesh; sourceTree = "<group>"; };
 		A3180050000000000000001 = {isa = PBXGroup; children = (A3100390000000000000001 /* SOSMeshCoreLinkTests.swift */, A3100400000000000000001 /* LocalizationCompletenessTests.swift */, A3100410000000000000001 /* AppModelPermissionGateTests.swift */, A3100420000000000000001 /* EmergencyCall112LinkTests.swift */, A3100430000000000000001 /* SosCryptoConfigurationErrorTests.swift */, A3100440000000000000001 /* OpenCaseTrackerTests.swift */, A3100450000000000000001 /* RelayDeliveryCounterTests.swift */, A3100460000000000000001 /* DeliveredModalTrackerTests.swift */, A3100470000000000000001 /* AttachmentUploadCoordinatorTests.swift */); path = SOSMeshTests; sourceTree = "<group>"; };
-		A3180000000000000000001 = {isa = PBXGroup; children = (A3180020000000000000001 /* SOSMesh */, A3180030000000000000001 /* CoreBLE */, A3780010000000000000001 /* SOSMeshWatch */, A3780020000000000000001 /* SOSMeshWatchWidgets */, A3880010000000000000001 /* SOSWidget */, A3180050000000000000001 /* SOSMeshTests */, A3180010000000000000001 /* Products */); sourceTree = "<group>"; };
+		A3180000000000000000001 = {isa = PBXGroup; children = (A3180020000000000000001 /* SOSMesh */, A3180030000000000000001 /* CoreBLE */, A3780010000000000000001 /* SOSMeshWatch */, A3780020000000000000001 /* SOSMeshWatchWidgets */, A3880010000000000000001 /* SOSWidget */, A3180100000000000000001 /* Config */, A3180050000000000000001 /* SOSMeshTests */, A3180010000000000000001 /* Products */); sourceTree = "<group>"; };
 		A3160000000000000000001 /* SOSMeshApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3100010000000000000001 /* SOSMeshApp.swift */; };
 		A3160010000000000000001 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3100020000000000000001 /* AppModel.swift */; };
 		A3160020000000000000001 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3100030000000000000001 /* RootTabView.swift */; };
@@ -202,6 +206,8 @@
 		A3870030000000000000001 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A3866510000000000000001 /* in Resources */, A3866520000000000000001 /* in Resources */); runOnlyForDeploymentPostprocessing = 0; };
 		A3B90110000000000000001 /* SOSWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = A3890010000000000000001 /* SOSWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A3B90120000000000000001 /* Embed App Extensions */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (A3B90110000000000000001 /* SOSWidget.appex in Embed App Extensions */); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		A3B90210000000000000001 /* SOSMeshWatchWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = A3790020000000000000001 /* SOSMeshWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A3B90220000000000000001 /* Embed App Extensions */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (A3B90210000000000000001 /* SOSMeshWatchWidgets.appex in Embed App Extensions */); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
 		A3B90020000000000000001 /* Embed Watch Content */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = "$(CONTENTS_FOLDER_PATH)/Watch"; dstSubfolderSpec = 16; files = (A3B90010000000000000001 /* SOSMeshWatch.app in Embed Watch Content */); name = "Embed Watch Content"; runOnlyForDeploymentPostprocessing = 0; };
 		A3170980000000000000001 /* Bundle transport fixture */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = "packages/fixtures/transport"; dstSubfolderSpec = 7; files = (A3169980000000000000001 /* in CopyFiles */); runOnlyForDeploymentPostprocessing = 0; };
 A3130010000000000000001 /* SOSMesh-iOS */ = {
@@ -231,9 +237,9 @@ A3130020000000000000001 /* SOSMeshTests */ = {
 A3730010000000000000001 /* SOSMesh-Watch */ = {
 	isa = PBXNativeTarget;
 	buildConfigurationList = A3740010000000000000001 /* Build configuration list for PBXNativeTarget "SOSMesh-Watch" */;
-	buildPhases = (A3770010000000000000001 /* Sources */, A3770030000000000000001 /* Frameworks */, A3770020000000000000001 /* Resources */);
+	buildPhases = (A3770010000000000000001 /* Sources */, A3770030000000000000001 /* Frameworks */, A3770020000000000000001 /* Resources */, A3B90220000000000000001 /* Embed App Extensions */);
 	buildRules = ();
-	dependencies = ();
+	dependencies = (A3B90230000000000000001 /* PBXTargetDependency */);
 	name = "SOSMesh-Watch";
 	packageProductDependencies = (A3751030000000000000001 /* SOSMeshCore */);
 	productName = SOSMeshWatch;
@@ -283,6 +289,8 @@ A3120010000000000000001 /* Project object */ = {
 		A3131020000000000000001 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A3120010000000000000001 /* Project */; proxyType = 1; remoteGlobalIDString = A3130010000000000000001; remoteInfo = "SOSMesh-iOS"; };
 		A3B90130000000000000001 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A3830010000000000000001 /* SOSWidget */; targetProxy = A3B90140000000000000001 /* PBXContainerItemProxy */; };
 		A3B90140000000000000001 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A3120010000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = A3830010000000000000001; remoteInfo = SOSWidget; };
+		A3B90230000000000000001 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A3730020000000000000001 /* SOSMeshWatchWidgets */; targetProxy = A3B90240000000000000001 /* PBXContainerItemProxy */; };
+		A3B90240000000000000001 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A3120010000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = A3730020000000000000001; remoteInfo = SOSMeshWatchWidgets; };
 		A3142000000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
 				SDKROOT = iphoneos;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -290,8 +298,12 @@ A3120010000000000000001 /* Project object */ = {
 				SUPPORTS_MACCATALYST = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				ONLY_ACTIVE_ARCH = YES;
+				SOSMESH_BUNDLE_ID_IOS = com.suleymantarsuslu.sosmesh;
+				SOSMESH_BUNDLE_ID_WATCH = com.suleymantarsuslu.sosmesh.watchkitapp;
+				SOSMESH_BUNDLE_ID_WIDGETS = com.suleymantarsuslu.sosmesh.watchkitapp.widgets;
+				SOSMESH_BUNDLE_ID_IOS_WIDGET = com.suleymantarsuslu.sosmesh.SOSWidget;
 			}; name = Debug; };
-		A3142010000000000000001 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+		A3142010000000000000001 /* Release */ = {isa = XCBuildConfiguration; baseConfigurationReference = A3198030000000000000001 /* Release-Prod.xcconfig */; buildSettings = {
 				SDKROOT = iphoneos;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -318,7 +330,7 @@ A3120010000000000000001 /* Project object */ = {
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = SOSMesh;
-				PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh;
+				PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS);
 				DEVELOPMENT_TEAM = YB93KNBFT8;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGNING_ALLOWED = NO;
@@ -340,7 +352,7 @@ A3120010000000000000001 /* Project object */ = {
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = SOSMesh;
-				PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh;
+				PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS);
 				DEVELOPMENT_TEAM = YB93KNBFT8;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGNING_ALLOWED = NO;
@@ -419,7 +431,7 @@ A3120010000000000000001 /* Project object */ = {
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = SOSMeshWatch;
-				PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WATCH);
 				DEVELOPMENT_TEAM = YB93KNBFT8;
 				CODE_SIGN_STYLE = Automatic;
 				SKIP_INSTALL = YES;
@@ -436,7 +448,7 @@ A3120010000000000000001 /* Project object */ = {
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = SOSMeshWatch;
-				PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WATCH);
 				DEVELOPMENT_TEAM = YB93KNBFT8;
 				CODE_SIGN_STYLE = Automatic;
 				SKIP_INSTALL = YES;
@@ -462,7 +474,7 @@ A3120010000000000000001 /* Project object */ = {
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = SOSMeshWatchWidgets;
-				PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.watchkitapp.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WIDGETS);
 				DEVELOPMENT_TEAM = YB93KNBFT8;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGNING_ALLOWED = NO;
@@ -480,7 +492,7 @@ A3120010000000000000001 /* Project object */ = {
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = SOSMeshWatchWidgets;
-				PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.watchkitapp.widgets;
+				PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WIDGETS);
 				DEVELOPMENT_TEAM = YB93KNBFT8;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGNING_ALLOWED = NO;
@@ -509,7 +521,7 @@ A3120010000000000000001 /* Project object */ = {
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = SOSWidget;
-				PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.SOSWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS_WIDGET);
 				DEVELOPMENT_TEAM = YB93KNBFT8;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGNING_ALLOWED = NO;
@@ -531,7 +543,7 @@ A3120010000000000000001 /* Project object */ = {
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = SOSWidget;
-				PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.SOSWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS_WIDGET);
 				DEVELOPMENT_TEAM = YB93KNBFT8;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGNING_ALLOWED = NO;

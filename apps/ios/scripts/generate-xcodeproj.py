@@ -1,11 +1,40 @@
 #!/usr/bin/env python3
 """Generate a minimal SOSMesh.xcodeproj for CI xcodebuild (ADIM 31, release ADIM 52)."""
+from __future__ import annotations
+
+import argparse
 from pathlib import Path
 import textwrap
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJ = ROOT / "SOSMesh.xcodeproj" / "project.pbxproj"
 PROJ.parent.mkdir(parents=True, exist_ok=True)
+
+FLAVOR_XCCONFIGS = {
+    "Config/Release-Demo.xcconfig": "Release-Demo.xcconfig",
+    "Config/Release-Staging.xcconfig": "Release-Staging.xcconfig",
+    "Config/Release-Prod.xcconfig": "Release-Prod.xcconfig",
+}
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--release-xcconfig",
+        default="Config/Release-Prod.xcconfig",
+        help="Flavor xcconfig bound as the project Release baseConfigurationReference",
+    )
+    return parser.parse_args()
+
+
+ARGS = parse_args()
+RELEASE_XCCONFIG = ARGS.release_xcconfig
+if RELEASE_XCCONFIG not in FLAVOR_XCCONFIGS:
+    raise SystemExit(
+        f"FAIL: --release-xcconfig must be one of {sorted(FLAVOR_XCCONFIGS)}, got {RELEASE_XCCONFIG}"
+    )
+if not (ROOT / RELEASE_XCCONFIG).is_file():
+    raise SystemExit(f"FAIL: release xcconfig not found: {ROOT / RELEASE_XCCONFIG}")
 
 APP_SOURCES = [
     "SOSMesh/SOSMeshApp.swift",
@@ -310,6 +339,17 @@ watch_group = uid37(8001)
 watch_widget_group = uid37(8002)
 companion_group = uid37(8003)
 ios_widget_group = uid38(8001)
+config_group = uid(8010)
+xcconfig_demo_ref = uid(9801)
+xcconfig_staging_ref = uid(9802)
+xcconfig_prod_ref = uid(9803)
+XCCONFIG_REFS = {
+    "Config/Release-Demo.xcconfig": xcconfig_demo_ref,
+    "Config/Release-Staging.xcconfig": xcconfig_staging_ref,
+    "Config/Release-Prod.xcconfig": xcconfig_prod_ref,
+}
+release_xcconfig_ref = XCCONFIG_REFS[RELEASE_XCCONFIG]
+release_xcconfig_name = FLAVOR_XCCONFIGS[RELEASE_XCCONFIG]
 
 lines.append(
     f"\t\t{products_group} = {{isa = PBXGroup; children = ({prod_ref} /* SOSMesh.app */, {test_prod_ref} /* SOSMeshTests.xctest */, {watch_prod_ref} /* SOSMeshWatch.app */, {watch_widget_prod_ref} /* SOSMeshWatchWidgets.appex */, {ios_widget_prod_ref} /* SOSWidget.appex */); name = Products; sourceTree = \"<group>\"; }};"
@@ -360,6 +400,18 @@ ios_widget_children = ", ".join(
 lines.append(
     f"\t\t{ios_widget_group} = {{isa = PBXGroup; children = ({ios_widget_children}); path = SOSWidget; sourceTree = \"<group>\"; }};"
 )
+lines.append(
+    f"\t\t{xcconfig_demo_ref} /* Release-Demo.xcconfig */ = {{isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = \"Release-Demo.xcconfig\"; sourceTree = \"<group>\"; }};"
+)
+lines.append(
+    f"\t\t{xcconfig_staging_ref} /* Release-Staging.xcconfig */ = {{isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = \"Release-Staging.xcconfig\"; sourceTree = \"<group>\"; }};"
+)
+lines.append(
+    f"\t\t{xcconfig_prod_ref} /* Release-Prod.xcconfig */ = {{isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = \"Release-Prod.xcconfig\"; sourceTree = \"<group>\"; }};"
+)
+lines.append(
+    f"\t\t{config_group} /* Config */ = {{isa = PBXGroup; children = ({xcconfig_demo_ref} /* Release-Demo.xcconfig */, {xcconfig_staging_ref} /* Release-Staging.xcconfig */, {xcconfig_prod_ref} /* Release-Prod.xcconfig */); path = Config; sourceTree = \"<group>\"; }};"
+)
 
 app_children = []
 for p in APP_SOURCES:
@@ -396,7 +448,7 @@ test_children = ", ".join(file_refs[p] + f" /* {p.split('/')[-1]} */" for p in T
 lines.append(f"\t\t{tests_group} = {{isa = PBXGroup; children = ({test_children}); path = SOSMeshTests; sourceTree = \"<group>\"; }};")
 
 lines.append(
-    f"\t\t{main_group} = {{isa = PBXGroup; children = ({app_group} /* SOSMesh */, {coreble_group} /* CoreBLE */, {watch_group} /* SOSMeshWatch */, {watch_widget_group} /* SOSMeshWatchWidgets */, {ios_widget_group} /* SOSWidget */, {tests_group} /* SOSMeshTests */, {products_group} /* Products */); sourceTree = \"<group>\"; }};"
+    f"\t\t{main_group} = {{isa = PBXGroup; children = ({app_group} /* SOSMesh */, {coreble_group} /* CoreBLE */, {watch_group} /* SOSMeshWatch */, {watch_widget_group} /* SOSMeshWatchWidgets */, {ios_widget_group} /* SOSWidget */, {config_group} /* Config */, {tests_group} /* SOSMeshTests */, {products_group} /* Products */); sourceTree = \"<group>\"; }};"
 )
 
 # Build phases
@@ -414,6 +466,10 @@ IOS_WIDGET_EMBED_BUILD_FILE = "A3B90110000000000000001"
 IOS_WIDGET_EMBED_PHASE = "A3B90120000000000000001"
 IOS_WIDGET_DEPENDENCY = "A3B90130000000000000001"
 IOS_WIDGET_DEPENDENCY_PROXY = "A3B90140000000000000001"
+WATCH_WIDGET_EMBED_BUILD_FILE = "A3B90210000000000000001"
+WATCH_WIDGET_EMBED_PHASE = "A3B90220000000000000001"
+WATCH_WIDGET_DEPENDENCY = "A3B90230000000000000001"
+WATCH_WIDGET_DEPENDENCY_PROXY = "A3B90240000000000000001"
 ios_widget_sources_phase = uid38(7001)
 ios_widget_frameworks_phase = uid38(7002)
 ios_widget_resources_phase = uid38(7003)
@@ -604,6 +660,12 @@ lines.append(
     f"\t\t{IOS_WIDGET_EMBED_PHASE} /* Embed App Extensions */ = {{isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = \"\"; dstSubfolderSpec = 13; files = ({IOS_WIDGET_EMBED_BUILD_FILE} /* SOSWidget.appex in Embed App Extensions */); name = \"Embed App Extensions\"; runOnlyForDeploymentPostprocessing = 0; }};"
 )
 lines.append(
+    f"\t\t{WATCH_WIDGET_EMBED_BUILD_FILE} /* SOSMeshWatchWidgets.appex in Embed App Extensions */ = {{isa = PBXBuildFile; fileRef = {watch_widget_prod_ref} /* SOSMeshWatchWidgets.appex */; settings = {{ATTRIBUTES = (RemoveHeadersOnCopy, ); }}; }};"
+)
+lines.append(
+    f"\t\t{WATCH_WIDGET_EMBED_PHASE} /* Embed App Extensions */ = {{isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = \"\"; dstSubfolderSpec = 13; files = ({WATCH_WIDGET_EMBED_BUILD_FILE} /* SOSMeshWatchWidgets.appex in Embed App Extensions */); name = \"Embed App Extensions\"; runOnlyForDeploymentPostprocessing = 0; }};"
+)
+lines.append(
     f"\t\t{fixture_copy_phase} /* Bundle transport fixture */ = {{isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = \"packages/fixtures/transport\"; dstSubfolderSpec = 7; files = ({', '.join(f'{b} /* in CopyFiles */' for b in fixture_copy_build_files)}); runOnlyForDeploymentPostprocessing = 0; }};"
 )
 
@@ -657,9 +719,9 @@ lines.append(
 \t\t{watch_target} /* SOSMesh-Watch */ = {{
 \t\t\tisa = PBXNativeTarget;
 \t\t\tbuildConfigurationList = {uid37(4001)} /* Build configuration list for PBXNativeTarget "SOSMesh-Watch" */;
-\t\t\tbuildPhases = ({watch_sources_phase} /* Sources */, {watch_frameworks_phase} /* Frameworks */, {watch_resources_phase} /* Resources */);
+\t\t\tbuildPhases = ({watch_sources_phase} /* Sources */, {watch_frameworks_phase} /* Frameworks */, {watch_resources_phase} /* Resources */, {WATCH_WIDGET_EMBED_PHASE} /* Embed App Extensions */);
 \t\t\tbuildRules = ();
-\t\t\tdependencies = ();
+\t\t\tdependencies = ({WATCH_WIDGET_DEPENDENCY} /* PBXTargetDependency */);
 \t\t\tname = "SOSMesh-Watch";
 \t\t\tpackageProductDependencies = ({prod_dep_core_watch} /* SOSMeshCore */);
 \t\t\tproductName = SOSMeshWatch;
@@ -740,6 +802,12 @@ lines.append(
 lines.append(
     f"\t\t{IOS_WIDGET_DEPENDENCY_PROXY} /* PBXContainerItemProxy */ = {{isa = PBXContainerItemProxy; containerPortal = {proj_uid} /* Project object */; proxyType = 1; remoteGlobalIDString = {ios_widget_target}; remoteInfo = SOSWidget; }};"
 )
+lines.append(
+    f"\t\t{WATCH_WIDGET_DEPENDENCY} /* PBXTargetDependency */ = {{isa = PBXTargetDependency; target = {watch_widget_target} /* SOSMeshWatchWidgets */; targetProxy = {WATCH_WIDGET_DEPENDENCY_PROXY} /* PBXContainerItemProxy */; }};"
+)
+lines.append(
+    f"\t\t{WATCH_WIDGET_DEPENDENCY_PROXY} /* PBXContainerItemProxy */ = {{isa = PBXContainerItemProxy; containerPortal = {proj_uid} /* Project object */; proxyType = 1; remoteGlobalIDString = {watch_widget_target}; remoteInfo = SOSMeshWatchWidgets; }};"
+)
 
 # Configurations
 def build_settings(
@@ -759,7 +827,9 @@ def build_settings(
         '"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;',
         "ONLY_ACTIVE_ARCH = YES;",
         "PRODUCT_NAME = " + ("SOSMeshTests" if test else "SOSMesh") + ";",
-        "PRODUCT_BUNDLE_IDENTIFIER = " + bundle_id + ";",
+        "PRODUCT_BUNDLE_IDENTIFIER = "
+        + ("com.suleymantarsuslu.sosmesh.tests" if test else "$(SOSMESH_BUNDLE_ID_IOS)")
+        + ";",
         "CODE_SIGNING_ALLOWED = NO;",
         "CODE_SIGNING_REQUIRED = NO;",
         "MARKETING_VERSION = 1.0.0;",
@@ -792,7 +862,9 @@ def watch_build_settings(bundle_id: str, info_plist: str, product_name: str, ext
         'SUPPORTED_PLATFORMS = "watchos watchsimulator";',
         "ONLY_ACTIVE_ARCH = YES;",
         f"PRODUCT_NAME = {product_name};",
-        "PRODUCT_BUNDLE_IDENTIFIER = " + bundle_id + ";",
+        "PRODUCT_BUNDLE_IDENTIFIER = "
+        + ("$(SOSMESH_BUNDLE_ID_WIDGETS)" if extension else "$(SOSMESH_BUNDLE_ID_WATCH)")
+        + ";",
         "CODE_SIGNING_ALLOWED = NO;",
         "CODE_SIGNING_REQUIRED = NO;",
         f"INFOPLIST_FILE = {info_plist};",
@@ -818,17 +890,32 @@ def config_list(list_id, name, target_debug, target_release):
 
 proj_debug = uid(4200)
 proj_release = uid(4201)
-for cfg_id, cfg_name in [(proj_debug, "Debug"), (proj_release, "Release")]:
-    lines.append(
-        f"\t\t{cfg_id} /* {cfg_name} */ = {{isa = XCBuildConfiguration; buildSettings = {{"
-        f"\n\t\t\t\tSDKROOT = iphoneos;"
-        f"\n\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;"
-        f"\n\t\t\t\tSUPPORTED_PLATFORMS = \"iphoneos iphonesimulator\";"
-        f"\n\t\t\t\tSUPPORTS_MACCATALYST = NO;"
-        f"\n\t\t\t\t\"EXCLUDED_ARCHS[sdk=iphonesimulator*]\" = x86_64;"
-        f"\n\t\t\t\tONLY_ACTIVE_ARCH = YES;"
-        f"\n\t\t\t}}; name = {cfg_name}; }};"
-    )
+PROJ_SHARED_SETTINGS = (
+    "\n\t\t\t\tSDKROOT = iphoneos;"
+    "\n\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;"
+    "\n\t\t\t\tSUPPORTED_PLATFORMS = \"iphoneos iphonesimulator\";"
+    "\n\t\t\t\tSUPPORTS_MACCATALYST = NO;"
+    '\n\t\t\t\t"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;'
+    "\n\t\t\t\tONLY_ACTIVE_ARCH = YES;"
+)
+PROD_BUNDLE_VARS = (
+    "\n\t\t\t\tSOSMESH_BUNDLE_ID_IOS = com.suleymantarsuslu.sosmesh;"
+    "\n\t\t\t\tSOSMESH_BUNDLE_ID_WATCH = com.suleymantarsuslu.sosmesh.watchkitapp;"
+    "\n\t\t\t\tSOSMESH_BUNDLE_ID_WIDGETS = com.suleymantarsuslu.sosmesh.watchkitapp.widgets;"
+    "\n\t\t\t\tSOSMESH_BUNDLE_ID_IOS_WIDGET = com.suleymantarsuslu.sosmesh.SOSWidget;"
+)
+lines.append(
+    f"\t\t{proj_debug} /* Debug */ = {{isa = XCBuildConfiguration; buildSettings = {{"
+    f"{PROJ_SHARED_SETTINGS}{PROD_BUNDLE_VARS}"
+    f"\n\t\t\t}}; name = Debug; }};"
+)
+lines.append(
+    f"\t\t{proj_release} /* Release */ = {{isa = XCBuildConfiguration; "
+    f"baseConfigurationReference = {release_xcconfig_ref} /* {release_xcconfig_name} */; "
+    f"buildSettings = {{"
+    f"{PROJ_SHARED_SETTINGS}"
+    f"\n\t\t\t}}; name = Release; }};"
+)
 config_list(uid(4000), 'PBXProject "SOSMesh"', proj_debug, proj_release)
 
 app_debug = uid(4210)
@@ -874,7 +961,7 @@ def ios_widget_build_settings() -> str:
         '"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;',
         "ONLY_ACTIVE_ARCH = YES;",
         "PRODUCT_NAME = SOSWidget;",
-        "PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.SOSWidget;",
+        "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS_WIDGET);",
         "CODE_SIGNING_ALLOWED = NO;",
         "CODE_SIGNING_REQUIRED = NO;",
         "MARKETING_VERSION = 1.0.0;",
@@ -910,14 +997,14 @@ def _sub(text, old, new, count=None):
 
 def apply_watch_embedding(text):
     """Embed SOSMeshWatch.app in SOSMesh-iOS (Watch/) and set signing settings."""
-    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.watchkitapp.widgets;",
-                "PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.watchkitapp.widgets;" + SIGNING)
-    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.watchkitapp;",
-                "PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.watchkitapp;" + SIGNING + "\n\t\t\t\tSKIP_INSTALL = YES;")
-    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.SOSWidget;",
-                "PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh.SOSWidget;" + SIGNING)
-    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh;",
-                "PRODUCT_BUNDLE_IDENTIFIER = com.suleymantarsuslu.sosmesh;" + SIGNING)
+    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WIDGETS);",
+                "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WIDGETS);" + SIGNING)
+    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WATCH);",
+                "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_WATCH);" + SIGNING + "\n\t\t\t\tSKIP_INSTALL = YES;")
+    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS_WIDGET);",
+                "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS_WIDGET);" + SIGNING)
+    text = _sub(text, "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS);",
+                "PRODUCT_BUNDLE_IDENTIFIER = $(SOSMESH_BUNDLE_ID_IOS);" + SIGNING)
     text = _sub(text, f"\t\t{fixture_copy_build_files[0]} /* ",
                 f"\t\t{WATCH_EMBED_BUILD_FILE} /* SOSMeshWatch.app in Embed Watch Content */ = {{isa = PBXBuildFile; fileRef = {watch_prod_ref} /* SOSMeshWatch.app */; settings = {{ATTRIBUTES = (RemoveHeadersOnCopy, ); }}; }};\n\t\t{fixture_copy_build_files[0]} /* ", 1)
     text = _sub(text, f"\t\t{fixture_copy_phase} /* Bundle transport fixture */ = {{",

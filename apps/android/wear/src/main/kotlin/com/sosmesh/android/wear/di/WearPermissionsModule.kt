@@ -31,9 +31,7 @@ object WearPermissionsModule {
 
     @Provides
     @Singleton
-    fun providePermissionFlowCoordinator(
-        statusReader: PermissionStatusReader,
-    ): PermissionFlowCoordinator =
+    fun providePermissionFlowCoordinator(statusReader: PermissionStatusReader): PermissionFlowCoordinator =
         PermissionFlowCoordinator(
             sdkInt = Build.VERSION.SDK_INT,
             statusReader = statusReader,

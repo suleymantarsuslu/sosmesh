@@ -10,6 +10,7 @@ import com.sosmesh.ble.BleProtocol
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import kotlin.random.Random
 
 class BleAdvertiserPayloadTest {
     private class AllowAllReader : PermissionStatusReader {
@@ -55,6 +56,7 @@ class BleAdvertiserPayloadTest {
                         object : Clock {
                             override fun currentTimeMillis(): Long = 0L
                         },
+                    random = Random(1L),
                 ),
             )
         val request = advertiser.buildAdvertiseRequest()

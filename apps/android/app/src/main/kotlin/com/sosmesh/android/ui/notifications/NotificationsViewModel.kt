@@ -19,14 +19,14 @@ class NotificationsViewModel
     constructor(
         private val historyStore: NotificationHistoryStore,
     ) : ViewModel() {
-        private val _expandedItemId = MutableStateFlow<String?>(null)
+        private val expandedItemId = MutableStateFlow<String?>(null)
 
         val uiState: StateFlow<NotificationsUiState> =
             historyStore.items
                 .map { items ->
                     NotificationsUiState(
                         items = items,
-                        expandedItemId = _expandedItemId.value,
+                        expandedItemId = expandedItemId.value,
                     )
                 }.stateIn(
                     viewModelScope,
@@ -47,7 +47,7 @@ class NotificationsViewModel
         }
 
         fun toggleExpanded(itemId: String) {
-            _expandedItemId.value = if (_expandedItemId.value == itemId) null else itemId
+            expandedItemId.value = if (expandedItemId.value == itemId) null else itemId
         }
     }
 

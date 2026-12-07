@@ -9,9 +9,15 @@ class FakeRelayIngestUplink : RelayIngestUplink {
 
     @Volatile
     var uploadCallCount: Int = 0
-    
+
     @Volatile
     var onUpload: ((sosId: String, digest: String, blob: String, hopCount: Int) -> Unit)? = null
+
+    override fun uploadOutboxEntry(
+        sosId: String,
+        digest: String,
+        encryptedBlobBase64: String,
+    ): RelayIngestResult = uploadOutboxEntry(sosId, digest, encryptedBlobBase64, hopCount = 0)
 
     override fun uploadOutboxEntry(
         sosId: String,

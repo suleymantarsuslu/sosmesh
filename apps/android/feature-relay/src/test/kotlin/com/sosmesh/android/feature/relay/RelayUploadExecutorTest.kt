@@ -53,7 +53,25 @@ class RelayUploadExecutorTest {
         budget.resetForTests()
         fakeUplink = FakeRelayIngestUplink()
         val policy = RelayBatteryPolicy(settings, budget)
-        executor = RelayUploadExecutor(settings, policy, budget, reader, adapter, fakeUplink, com.sosmesh.android.feature.relay.uplink.RelayIngestConfig("https://example.invalid/v1/ingest", "", "a".repeat(64)), null, null, null, RelayDeliveryCounter(context), null)
+        executor =
+            RelayUploadExecutor(
+                settings,
+                policy,
+                budget,
+                reader,
+                adapter,
+                fakeUplink,
+                com.sosmesh.android.feature.relay.uplink.RelayIngestConfig(
+                    "https://example.invalid/v1/ingest",
+                    "",
+                    "a".repeat(64),
+                ),
+                null,
+                null,
+                null,
+                RelayDeliveryCounter(context),
+                null,
+            )
     }
 
     @After
@@ -154,7 +172,25 @@ class RelayUploadExecutorTest {
             budget.resetForTests()
             budget.recordSent((limit - 10).toInt(), 4_000L)
             val policy = RelayBatteryPolicy(settings, budget)
-            executor = RelayUploadExecutor(settings, policy, budget, reader, adapter, fakeUplink, com.sosmesh.android.feature.relay.uplink.RelayIngestConfig("https://example.invalid/v1/ingest", "", "a".repeat(64)), null, null, null, RelayDeliveryCounter(context), null)
+            executor =
+                RelayUploadExecutor(
+                    settings,
+                    policy,
+                    budget,
+                    reader,
+                    adapter,
+                    fakeUplink,
+                    com.sosmesh.android.feature.relay.uplink.RelayIngestConfig(
+                        "https://example.invalid/v1/ingest",
+                        "",
+                        "a".repeat(64),
+                    ),
+                    null,
+                    null,
+                    null,
+                    RelayDeliveryCounter(context),
+                    null,
+                )
             fakeUplink.nextResult = RelayIngestResult.Success(null)
             val summary =
                 executor.runUploadCycle(
@@ -258,11 +294,28 @@ class RelayUploadExecutorTest {
             enqueueOwnSosBlob("accepted-no-attachments", origin = "android")
             val entry = adapter.getByKey("accepted-no-attachments", digestFor("accepted-no-attachments"))!!
             adapter.updateState("accepted-no-attachments", entry.digest, "SERVER_ACCEPTED", 10_000L, null)
-            
+
             val fakeAttachmentQuery = FakePendingAttachmentQuery()
             fakeAttachmentQuery.pendingMap["accepted-no-attachments"] = false
-            val executorWithQuery = RelayUploadExecutor(settings, RelayBatteryPolicy(settings, RelayHourlyDataBudget(context)), RelayHourlyDataBudget(context), reader, adapter, fakeUplink, com.sosmesh.android.feature.relay.uplink.RelayIngestConfig("https://example.invalid/v1/ingest", "", "a".repeat(64)), null, null, null, RelayDeliveryCounter(context), fakeAttachmentQuery)
-            
+            val executorWithQuery =
+                RelayUploadExecutor(
+                    settings,
+                    RelayBatteryPolicy(
+                        settings,
+                        RelayHourlyDataBudget(context),
+                    ),
+                    RelayHourlyDataBudget(
+                        context,
+                    ),
+                    reader, adapter, fakeUplink,
+                    com.sosmesh.android.feature.relay.uplink.RelayIngestConfig(
+                        "https://example.invalid/v1/ingest",
+                        "",
+                        "a".repeat(64),
+                    ),
+                    null, null, null, RelayDeliveryCounter(context), fakeAttachmentQuery,
+                )
+
             fakeUplink.nextResult = RelayIngestResult.Success("test-token-123")
             val summary =
                 executorWithQuery.runOwnSosUploadCycle(
@@ -279,11 +332,28 @@ class RelayUploadExecutorTest {
             enqueueOwnSosBlob("accepted-with-attachments", origin = "android")
             val entry = adapter.getByKey("accepted-with-attachments", digestFor("accepted-with-attachments"))!!
             adapter.updateState("accepted-with-attachments", entry.digest, "SERVER_ACCEPTED", 10_000L, null)
-            
+
             val fakeAttachmentQuery = FakePendingAttachmentQuery()
             fakeAttachmentQuery.pendingMap["accepted-with-attachments"] = true
-            val executorWithQuery = RelayUploadExecutor(settings, RelayBatteryPolicy(settings, RelayHourlyDataBudget(context)), RelayHourlyDataBudget(context), reader, adapter, fakeUplink, com.sosmesh.android.feature.relay.uplink.RelayIngestConfig("https://example.invalid/v1/ingest", "", "a".repeat(64)), null, null, null, RelayDeliveryCounter(context), fakeAttachmentQuery)
-            
+            val executorWithQuery =
+                RelayUploadExecutor(
+                    settings,
+                    RelayBatteryPolicy(
+                        settings,
+                        RelayHourlyDataBudget(context),
+                    ),
+                    RelayHourlyDataBudget(
+                        context,
+                    ),
+                    reader, adapter, fakeUplink,
+                    com.sosmesh.android.feature.relay.uplink.RelayIngestConfig(
+                        "https://example.invalid/v1/ingest",
+                        "",
+                        "a".repeat(64),
+                    ),
+                    null, null, null, RelayDeliveryCounter(context), fakeAttachmentQuery,
+                )
+
             fakeUplink.nextResult = RelayIngestResult.Success("test-token-123")
             val summary =
                 executorWithQuery.runOwnSosUploadCycle(
@@ -302,11 +372,11 @@ class RelayUploadExecutorTest {
             enqueueOwnSosBlobAtTime("old-1", origin = "android", createdAt = 1_000L)
             enqueueOwnSosBlobAtTime("old-2", origin = "android", createdAt = 2_000L)
             enqueueOwnSosBlobAtTime("new-1", origin = "android", createdAt = 9_000L)
-            
+
             val uploadOrder = mutableListOf<String>()
             fakeUplink.onUpload = { sosId, _, _, _ -> uploadOrder.add(sosId) }
             fakeUplink.nextResult = RelayIngestResult.Success(null)
-            
+
             val summary =
                 executor.runOwnSosUploadCycle(
                     nowMs = 10_000L,

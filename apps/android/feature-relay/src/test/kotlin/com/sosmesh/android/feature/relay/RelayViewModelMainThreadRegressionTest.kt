@@ -20,9 +20,6 @@ import com.sosmesh.android.feature.relay.settings.RelayHourlyDataBudget
 import com.sosmesh.android.feature.relay.settings.RelaySettingsStore
 import com.sosmesh.android.feature.relay.system.RelaySystemConstraints
 import com.sosmesh.android.feature.relay.upload.RelayUploadCommands
-import com.sosmesh.android.meshv2.MeshForwardQueue
-import com.sosmesh.android.meshv2.MeshRouteSelector
-import com.sosmesh.android.meshv2.MeshV2RelayCoordinator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

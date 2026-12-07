@@ -14,7 +14,6 @@ import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresPermission
-import androidx.core.content.PermissionChecker
 import com.sosmesh.android.core.ble.BleMeshConstants
 import com.sosmesh.android.core.ble.MeshV2Hooks
 import com.sosmesh.android.core.ble.platform.GattCharacteristicSpec

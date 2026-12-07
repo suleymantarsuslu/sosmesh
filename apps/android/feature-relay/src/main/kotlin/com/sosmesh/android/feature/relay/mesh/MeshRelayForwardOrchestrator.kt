@@ -7,9 +7,9 @@ import com.sosmesh.android.core.data.di.IoDispatcher
 import com.sosmesh.android.core.permissions.BleMeshReadiness
 import com.sosmesh.android.core.permissions.PermissionFlowCoordinator
 import com.sosmesh.android.core.protocol.BleTransferEnginePort
-import com.sosmesh.android.core.protocol.TransferState
 import com.sosmesh.android.core.protocol.MeshV2CentralSession
 import com.sosmesh.android.core.protocol.MeshV2Preflight
+import com.sosmesh.android.core.protocol.TransferState
 import com.sosmesh.android.meshv2.v2.CarryMetaStore
 import com.sosmesh.android.meshv2.v2.MeshV2Node
 import com.sosmesh.android.meshv2.v2.MeshV2Runtime
@@ -17,13 +17,13 @@ import com.sosmesh.android.meshv2.v2.MeshV2Wire
 import com.sosmesh.contracts.meshv2.HopChainReceiptV2
 import com.sosmesh.contracts.meshv2.MeshRelayEnvelopeV2
 import com.sosmesh.contracts.transport.OutboxQueueAdapter
-import kotlinx.serialization.json.Json
-import java.time.Instant
-import java.util.Base64
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import java.time.Instant
+import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -87,7 +87,10 @@ class MeshRelayForwardOrchestrator
                 outbox.listAll()
                     .filter { it.origin == "relay" && it.state !in DONE_STATES && nowMs < it.expiresAtMs }
                     .mapNotNull { row -> meshV2.carryMeta.get(row.sosId)?.let { row to it } }
-                    .filter { (_, meta) -> meta.receivedHopCount + 1 < MeshV2Wire.MAX_HOPS && nowMs <= meta.originCreatedAtMs + TIME_TTL_MS }
+                    .filter {
+                            (_, meta) ->
+                        meta.receivedHopCount + 1 < MeshV2Wire.MAX_HOPS && nowMs <= meta.originCreatedAtMs + TIME_TTL_MS
+                    }
                     .sortedBy { it.second.originCreatedAtMs }
             if (carried.isEmpty()) return MeshRelayForwardCycleResult.Idle
             if (engine.senderState() != TransferState.IDLE) {
@@ -162,7 +165,7 @@ class MeshRelayForwardOrchestrator
             }
             val bytes = if (v2Peer) l1Bytes(row.sosId, l2, meta) else l2
             engine.sendOpaqueForward(bytes)
-            
+
             if (v2Peer && engine.senderState() == TransferState.IDLE) {
                 val broadcast = meshV2.takeBroadcastFor(peerId, nowMs)
                 if (broadcast != null) {
@@ -170,7 +173,7 @@ class MeshRelayForwardOrchestrator
                     engine.sendOpaqueForward(broadcastBytes)
                 }
             }
-            
+
             return MeshRelayForwardCycleResult.ForwardStarted
         }
 

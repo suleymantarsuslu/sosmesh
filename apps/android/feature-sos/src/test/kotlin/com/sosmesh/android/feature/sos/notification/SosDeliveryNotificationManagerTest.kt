@@ -23,21 +23,21 @@ class SosDeliveryNotificationManagerTest {
     @Test
     fun trackPendingSos_addsToTrackedSet() {
         val sosId = "test-sos-123"
-        
+
         manager.trackPendingSos(sosId)
-        
+
         assertTrue(manager.pendingSosIds.contains(sosId))
     }
 
     @Test
     fun notifyServerAccepted_removesFromTrackedSet() {
         val sosId = "test-sos-456"
-        
+
         manager.trackPendingSos(sosId)
         assertTrue(manager.pendingSosIds.contains(sosId))
-        
+
         manager.notifyServerAccepted(sosId)
-        
+
         assertFalse(manager.pendingSosIds.contains(sosId))
     }
 
@@ -45,12 +45,12 @@ class SosDeliveryNotificationManagerTest {
     fun notifyServerAccepted_ignoresUntrackedSos() {
         val trackedId = "tracked-sos"
         val unknownId = "unknown-sos"
-        
+
         manager.trackPendingSos(trackedId)
         val sizeBefore = manager.pendingSosIds.size
-        
+
         manager.notifyServerAccepted(unknownId)
-        
+
         assertTrue(manager.pendingSosIds.contains(trackedId))
         assertTrue(manager.pendingSosIds.size == sizeBefore)
     }

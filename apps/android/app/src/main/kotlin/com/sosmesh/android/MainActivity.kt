@@ -8,26 +8,20 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.navigation.compose.currentBackStackEntryAsState
-import com.sosmesh.android.core.design.theme.SosIosColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,11 +29,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.sosmesh.android.core.design.theme.SosIosColors
 import com.sosmesh.android.feature.relay.RelayRoute
 import com.sosmesh.android.feature.sos.SosRoute
 import com.sosmesh.android.feature.status.StatusRoute
@@ -158,7 +158,7 @@ private fun SosMeshNavHost(
     val navController = rememberNavController()
     val appContext = LocalContext.current.applicationContext
     val openSosFromWidget by openSosFromWidgetFlow.collectAsState()
-    
+
     androidx.compose.runtime.LaunchedEffect(Unit) {
         // mesh-v2 §7: optional profile once, after the permission gate (notification permission) is passed.
         val done =
@@ -176,13 +176,14 @@ private fun SosMeshNavHost(
 
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
-                val entry = dagger.hilt.android.EntryPointAccessors
-                    .fromApplication(appContext, BroadcastEntryPoint::class.java)
+                val entry =
+                    dagger.hilt.android.EntryPointAccessors
+                        .fromApplication(appContext, BroadcastEntryPoint::class.java)
                 entry.broadcastPoller().start()
             }
         }
     }
-    
+
     androidx.compose.runtime.LaunchedEffect(openSosFromWidget) {
         if (openSosFromWidget) {
             navController.navigate("sos") {

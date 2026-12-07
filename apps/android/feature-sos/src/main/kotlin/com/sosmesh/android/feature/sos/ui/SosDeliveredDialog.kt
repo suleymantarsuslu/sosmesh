@@ -32,9 +32,7 @@ import com.sosmesh.android.core.design.theme.SosSpacing
 import com.sosmesh.android.feature.sos.R
 
 @Composable
-fun SosDeliveredDialog(
-    onDismiss: () -> Unit,
-) {
+fun SosDeliveredDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val emergencyNumber = EmergencyNumberProvider.getEmergencyNumber(context)
 

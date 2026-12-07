@@ -16,14 +16,14 @@ class WearMainActivity :
     FragmentActivity(),
     AmbientModeSupport.AmbientCallbackProvider {
     private lateinit var ambientController: AmbientModeSupport.AmbientController
-    
+
     private val viewModel: WearSosViewModel by viewModels()
     private val relayViewModel: WearRelayViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        
+
         ambientController = AmbientModeSupport.attach(this)
         setContent {
             WearRootScreen(

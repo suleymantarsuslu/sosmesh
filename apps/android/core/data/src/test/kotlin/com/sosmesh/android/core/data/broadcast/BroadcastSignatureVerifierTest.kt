@@ -34,7 +34,8 @@ class BroadcastSignatureVerifierTest {
             )
 
         val payload =
-            "BROADCAST|${broadcast.id}|${broadcast.title}|${broadcast.body}|${broadcast.severity}|${broadcast.createdAt}|${broadcast.expiresAt}"
+            "BROADCAST|${broadcast.id}|${broadcast.title}|${broadcast.body}|" +
+                "${broadcast.severity}|${broadcast.createdAt}|${broadcast.expiresAt}"
         val sig = Signature.getInstance("Ed25519")
         sig.initSign(keyPair.private)
         sig.update(payload.toByteArray(Charsets.UTF_8))
@@ -56,7 +57,8 @@ class BroadcastSignatureVerifierTest {
         // ("should verify region fields using canonical order"). Region numbers use
         // JavaScript Number formatting (50, not 50.0; -74.006, not -74.0060).
         val expectedPayload =
-            "BROADCAST|test-regional|Regional Alert|Region test|warning|2026-11-04T15:00:00.000Z|2026-11-05T15:00:00.000Z|40.7128|-74.006|50"
+            "BROADCAST|test-regional|Regional Alert|Region test|warning|" +
+                "2026-11-04T15:00:00.000Z|2026-11-05T15:00:00.000Z|40.7128|-74.006|50"
 
         val broadcast =
             ServerBroadcast(
@@ -110,7 +112,8 @@ class BroadcastSignatureVerifierTest {
             )
 
         val payload =
-            "BROADCAST|${broadcast.id}|${broadcast.title}|${broadcast.body}|${broadcast.severity}|${broadcast.createdAt}|${broadcast.expiresAt}"
+            "BROADCAST|${broadcast.id}|${broadcast.title}|${broadcast.body}|" +
+                "${broadcast.severity}|${broadcast.createdAt}|${broadcast.expiresAt}"
         val sig = Signature.getInstance("Ed25519")
         sig.initSign(keyPair.private)
         sig.update(payload.toByteArray(Charsets.UTF_8))

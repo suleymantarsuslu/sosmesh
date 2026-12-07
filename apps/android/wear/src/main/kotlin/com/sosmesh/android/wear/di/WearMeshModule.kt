@@ -23,7 +23,7 @@ object WearMeshModule {
         @ApplicationContext context: Context,
     ): MeshV2Config {
         val verifier = com.sosmesh.android.core.data.broadcast.BroadcastSignatureVerifier(publicKeyBase64)
-        
+
         return MeshV2Config(
             relayIdHex = relayIdHex,
             receiptVerifyPublicKeySpkiBase64 = PROD_RECEIPT_PUBLIC_KEY,
@@ -41,7 +41,7 @@ object WearMeshModule {
                         regionLng = broadcast.regionLng,
                         regionRadiusKm = broadcast.regionRadiusKm,
                         signature = broadcast.signature,
-                    )
+                    ),
                 )
             },
             broadcastNotifier = null,

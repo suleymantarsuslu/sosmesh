@@ -1,5 +1,6 @@
 package com.sosmesh.android.wear.mesh
 
+import android.Manifest
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.sosmesh.android.core.ble.BleMeshRadio
@@ -7,62 +8,58 @@ import com.sosmesh.android.core.ble.BleRadioStatus
 import com.sosmesh.android.core.ble.GattUiConnectionState
 import com.sosmesh.android.core.permissions.PermissionFlowCoordinator
 import com.sosmesh.android.core.permissions.PermissionStatusReader
-import com.sosmesh.android.meshv2.v2.CarryStore
 import com.sosmesh.android.meshv2.v2.MeshV2Config
-import com.sosmesh.android.meshv2.v2.MeshV2Node
 import com.sosmesh.android.meshv2.v2.MeshV2Runtime
-import com.sosmesh.android.meshv2.v2.SpkiEd25519Verifier
-import com.sosmesh.android.meshv2.v2.TombstoneVerifier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [30])
 class WearRelayToggleTest {
     @Test
     fun startRelay_enablesNodeAndStartsBle() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val fakeMeshNode = createFakeMeshNode()
-        val fakeMeshRuntime = FakeMeshRuntime(fakeMeshNode)
+        val meshRuntime = testMeshRuntime()
         val fakeRadio = FakeBleMeshRadio()
-        val fakePermissions = FakePermissionFlowCoordinator()
-        
+        val permissions = testPermissionCoordinator()
+
         val coordinator =
             WearMeshCoordinator(
                 context = context,
-                meshRuntime = fakeMeshRuntime,
+                meshRuntime = meshRuntime,
                 bleMeshRadio = fakeRadio,
-                permissionFlowCoordinator = fakePermissions,
+                permissionFlowCoordinator = permissions,
             )
 
         assertFalse(coordinator.isRelayActive())
-        assertFalse(fakeMeshNode.relayEnabled)
+        assertFalse(meshRuntime.node.relayEnabled)
 
         val result = coordinator.startRelay()
 
         assertTrue(result.isSuccess)
         assertTrue(coordinator.isRelayActive())
-        assertTrue(fakeMeshNode.relayEnabled)
+        assertTrue(meshRuntime.node.relayEnabled)
         assertEquals(1, fakeRadio.startDiscoveryCount)
     }
 
     @Test
     fun stopRelay_disablesNodeAndStopsBle() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val fakeMeshNode = createFakeMeshNode()
-        val fakeMeshRuntime = FakeMeshRuntime(fakeMeshNode)
+        val meshRuntime = testMeshRuntime()
         val fakeRadio = FakeBleMeshRadio()
-        val fakePermissions = FakePermissionFlowCoordinator()
-        
+        val permissions = testPermissionCoordinator()
+
         val coordinator =
             WearMeshCoordinator(
                 context = context,
-                meshRuntime = fakeMeshRuntime,
+                meshRuntime = meshRuntime,
                 bleMeshRadio = fakeRadio,
-                permissionFlowCoordinator = fakePermissions,
+                permissionFlowCoordinator = permissions,
             )
 
         coordinator.startRelay()
@@ -71,48 +68,63 @@ class WearRelayToggleTest {
         coordinator.stopRelay()
 
         assertFalse(coordinator.isRelayActive())
-        assertFalse(fakeMeshNode.relayEnabled)
+        assertFalse(meshRuntime.node.relayEnabled)
         assertEquals(1, fakeRadio.stopDiscoveryCount)
     }
 
     @Test
     fun getMissingPermissions_returnsPermissionsFromCoordinator() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val fakeMeshNode = createFakeMeshNode()
-        val fakeMeshRuntime = FakeMeshRuntime(fakeMeshNode)
+        val meshRuntime = testMeshRuntime()
         val fakeRadio = FakeBleMeshRadio()
-        val fakePermissions = FakePermissionFlowCoordinator(missing = listOf("BLUETOOTH_SCAN", "BLUETOOTH_CONNECT"))
-        
+        val permissions =
+            testPermissionCoordinator(
+                missing =
+                    listOf(
+                        Manifest.permission.BLUETOOTH_SCAN,
+                        Manifest.permission.BLUETOOTH_CONNECT,
+                    ),
+            )
+
         val coordinator =
             WearMeshCoordinator(
                 context = context,
-                meshRuntime = fakeMeshRuntime,
+                meshRuntime = meshRuntime,
                 bleMeshRadio = fakeRadio,
-                permissionFlowCoordinator = fakePermissions,
+                permissionFlowCoordinator = permissions,
             )
 
         val missing = coordinator.getMissingPermissions()
         assertEquals(2, missing.size)
-        assertTrue(missing.contains("BLUETOOTH_SCAN"))
-        assertTrue(missing.contains("BLUETOOTH_CONNECT"))
+        assertTrue(missing.contains(Manifest.permission.BLUETOOTH_SCAN))
+        assertTrue(missing.contains(Manifest.permission.BLUETOOTH_CONNECT))
     }
 
-    private fun createFakeMeshNode(): MeshV2Node =
-        MeshV2Node(
-            carry = CarryStore(maxItems = 20, maxBytes = 256 * 1024),
-            verifier = TombstoneVerifier(SpkiEd25519Verifier("")),
-            selfDeviceIdHash = "test-hash",
-            relayIdHex = "a".repeat(64),
-            isWatch = true,
-        )
+    private fun testMeshRuntime(): MeshV2Runtime {
+        val runtime =
+            MeshV2Runtime(
+                MeshV2Config(
+                    relayIdHex = "a".repeat(64),
+                    receiptVerifyPublicKeySpkiBase64 = "",
+                    isWatch = true,
+                ),
+            )
+        // Node defaults to relayEnabled=true; the toggle tests start from a stopped relay.
+        runtime.node.relayEnabled = false
+        return runtime
+    }
 
-    private class FakeMeshRuntime(override val node: MeshV2Node) : MeshV2Runtime(
-        MeshV2Config(
-            relayIdHex = "a".repeat(64),
-            receiptVerifyPublicKeySpkiBase64 = "",
-            isWatch = true,
-        ),
-    )
+    private fun testPermissionCoordinator(missing: List<String> = emptyList()): PermissionFlowCoordinator =
+        PermissionFlowCoordinator(
+            // API 31+ so the runtime matrix includes the Bluetooth permissions this test names.
+            sdkInt = 31,
+            statusReader =
+                object : PermissionStatusReader {
+                    override fun isGranted(permission: String): Boolean = permission !in missing
+
+                    override fun shouldShowRationale(permission: String): Boolean = false
+                },
+        )
 
     private class FakeBleMeshRadio : BleMeshRadio {
         var startDiscoveryCount = 0
@@ -151,16 +163,4 @@ class WearRelayToggleTest {
 
         override fun tickGattReconnect(): Result<Unit>? = null
     }
-
-    private class FakePermissionFlowCoordinator(
-        private val missing: List<String> = emptyList(),
-    ) : PermissionFlowCoordinator(
-            sdkInt = android.os.Build.VERSION.SDK_INT,
-            statusReader =
-                object : PermissionStatusReader {
-                    override fun isGranted(permission: String): Boolean = !missing.contains(permission)
-
-                    override fun shouldShowRationale(permission: String): Boolean = false
-                },
-        )
 }

@@ -28,7 +28,12 @@ class MeshV2CoreTest {
         val s = Signature.getInstance("Ed25519")
         s.initSign(keyPair.private)
         s.update("SERVER_ACCEPTED|$id|$hash|$ts".toByteArray())
-        return DeliveryTombstone(messageId = id, packetHash = hash, timestamp = ts, signature = Base64.getEncoder().encodeToString(s.sign()))
+        return DeliveryTombstone(
+            messageId = id,
+            packetHash = hash,
+            timestamp = ts,
+            signature = Base64.getEncoder().encodeToString(s.sign()),
+        )
     }
 
     private fun node() =

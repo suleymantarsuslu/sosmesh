@@ -27,6 +27,7 @@ class ExpressSosSaverTest {
     private lateinit var db: OutboxDatabase
     private lateinit var adapter: RoomOutboxQueueAdapter
     private lateinit var saver: ExpressSosSaver
+    private lateinit var openCaseTracker: OpenCaseTracker
 
     @Before
     fun setUp() {
@@ -48,6 +49,8 @@ class ExpressSosSaverTest {
                 Dispatchers.IO,
                 { null },
             )
+        openCaseTracker = OpenCaseTracker(context)
+        openCaseTracker.clearOpenCase()
         saver =
             ExpressSosSaver(
                 DefaultSosLocationProvider({ false }, { null }),
@@ -55,6 +58,7 @@ class ExpressSosSaverTest {
                 NoOpSosPeerDeliveryPort,
                 testGrantAllBleMeshReadiness(),
                 testGrantAllPermissionCoordinator(),
+                openCaseTracker,
             )
     }
 
@@ -83,6 +87,9 @@ class ExpressSosSaverTest {
 
     @After
     fun tearDown() {
+        if (::openCaseTracker.isInitialized) {
+            openCaseTracker.clearOpenCase()
+        }
         db.close()
     }
 

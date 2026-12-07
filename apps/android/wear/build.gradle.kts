@@ -14,8 +14,10 @@ android {
         applicationId = "com.sosmesh.android"
         minSdk = 30
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        val phoneVersionCode = providers.gradleProperty("sosmesh.versionCode").get().toInt()
+        val wearOffset = providers.gradleProperty("sosmesh.wearVersionCodeOffset").get().toInt()
+        versionCode = wearOffset + phoneVersionCode
+        versionName = providers.gradleProperty("sosmesh.versionName").get()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

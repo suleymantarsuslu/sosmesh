@@ -929,3 +929,21 @@ def apply_watch_embedding(text):
 
 PROJ.write_text(apply_watch_embedding("\n".join(lines) + "\n"))
 print(f"Wrote {PROJ}")
+
+# Same rule as verify-xcodeproj-source-paths.py: only Sources phases attached
+# to a PBXNativeTarget count as "in a target". Unattached phases FAIL.
+def run_written_project_check() -> None:
+    import importlib.util
+
+    verifier = Path(__file__).resolve().parent / "verify-xcodeproj-source-paths.py"
+    spec = importlib.util.spec_from_file_location("verify_xcodeproj_source_paths", verifier)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"FAIL: cannot load {verifier}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rc = mod.main()
+    if rc != 0:
+        raise SystemExit(rc)
+
+
+run_written_project_check()

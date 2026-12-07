@@ -2,8 +2,10 @@
 """Verify Xcode project Swift file references and source-tree completeness.
 
 1) Every Swift PBXFileReference in SOSMesh.xcodeproj resolves to an on-disk file.
-2) Every .swift file under the app/widget/watch source trees is in a Sources
-   build phase of some target. Otherwise FAIL.
+2) Every .swift file under the app/widget/watch source trees is in a
+   PBXSourcesBuildPhase attached to some PBXNativeTarget's buildPhases list.
+   A Sources phase that is not attached to any target does not count; files
+   in such a phase cause FAIL.
 
 Intentionally excluded trees (not globbed; documented so new files are not
 silently dropped):
@@ -21,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PBX = ROOT / "SOSMesh.xcodeproj" / "project.pbxproj"
+OBJECT_ID_RE = re.compile(r"A[A-Z0-9]+")
 
 # Paths relative to apps/ios.
 SOURCE_SWIFT_TREES = [
@@ -62,12 +65,12 @@ def parse_objects(text: str) -> dict[str, dict]:
         children_m = re.search(r"children = \(([^)]*)\);", body, re.DOTALL)
         children: list[str] = []
         if children_m:
-            children = re.findall(r"(A[A-Z0-9]+)", children_m.group(1))
+            children = OBJECT_ID_RE.findall(children_m.group(1))
         file_ref_m = re.search(r"fileRef = (A[A-Z0-9]+)", body)
         files_m = re.search(r"files = \(([^)]*)\);", body, re.DOTALL)
         files: list[str] = []
         if files_m:
-            files = re.findall(r"(A[A-Z0-9]+)", files_m.group(1))
+            files = OBJECT_ID_RE.findall(files_m.group(1))
         objects[oid] = {
             "isa": isa,
             "path": path,
@@ -77,6 +80,35 @@ def parse_objects(text: str) -> dict[str, dict]:
             "files": files,
         }
     return objects
+
+
+def native_target_build_phases(text: str) -> dict[str, list[str]]:
+    """Map each PBXNativeTarget id to the phase ids in its buildPhases list.
+
+    Target object headers in this generated pbxproj may have no leading tabs
+    (textwrap.dedent). Match the nearest `ID /* name */ = {` header before
+    each `isa = PBXNativeTarget;` line, then read buildPhases up to the
+    closing `};` on its own line so earlier targets are not overwritten.
+    """
+    targets: dict[str, list[str]] = {}
+    header_re = re.compile(
+        r"^[ \t]*(A[A-Z0-9]+)(?: /\* [^*]+ \*/)? = \{\s*$",
+        re.MULTILINE,
+    )
+    for isa_m in re.finditer(r"^[ \t]*isa = PBXNativeTarget;\s*$", text, re.MULTILINE):
+        before = text[: isa_m.start()]
+        header = None
+        for header in header_re.finditer(before):
+            pass
+        if header is None:
+            continue
+        oid = header.group(1)
+        after = text[isa_m.start() :]
+        end_m = re.search(r"\n[ \t]*\};\s*(?:\n|$)", after)
+        body = after if end_m is None else after[: end_m.start()]
+        phases_m = re.search(r"buildPhases = \(([^)]*)\);", body, re.DOTALL)
+        targets[oid] = OBJECT_ID_RE.findall(phases_m.group(1)) if phases_m else []
+    return targets
 
 
 def build_parent_map(objects: dict[str, dict]) -> dict[str, str]:
@@ -113,23 +145,51 @@ def rel_to_root(path: Path) -> str:
     return Path(os.path.relpath(path, ROOT)).as_posix()
 
 
-def swift_files_in_source_phases(objects: dict[str, dict], parents: dict[str, str]) -> set[str]:
-    in_sources: set[str] = set()
-    for obj in objects.values():
+def swift_paths_in_phase(phase_id: str, objects: dict[str, dict], parents: dict[str, str]) -> list[str]:
+    obj = objects.get(phase_id)
+    if not obj or obj["isa"] != "PBXSourcesBuildPhase":
+        return []
+    paths: list[str] = []
+    for build_file_id in obj["files"]:
+        build_file = objects.get(build_file_id)
+        if not build_file or build_file["isa"] != "PBXBuildFile":
+            continue
+        file_ref = build_file.get("fileRef")
+        if not file_ref:
+            continue
+        resolved = resolve_file_path(file_ref, objects, parents)
+        if resolved is None:
+            continue
+        paths.append(rel_to_root(resolved))
+    return paths
+
+
+def target_attached_source_phases(text: str, objects: dict[str, dict]) -> set[str]:
+    attached: set[str] = set()
+    for _target_id, phase_ids in native_target_build_phases(text).items():
+        for phase_id in phase_ids:
+            obj = objects.get(phase_id)
+            if obj and obj["isa"] == "PBXSourcesBuildPhase":
+                attached.add(phase_id)
+    return attached
+
+
+def swift_files_in_target_source_phases(
+    text: str, objects: dict[str, dict], parents: dict[str, str]
+) -> tuple[set[str], dict[str, list[str]]]:
+    """Return (paths in attached Sources phases, orphan phase id -> paths)."""
+    attached = target_attached_source_phases(text, objects)
+    in_targets: set[str] = set()
+    orphans: dict[str, list[str]] = {}
+    for oid, obj in objects.items():
         if obj["isa"] != "PBXSourcesBuildPhase":
             continue
-        for build_file_id in obj["files"]:
-            build_file = objects.get(build_file_id)
-            if not build_file or build_file["isa"] != "PBXBuildFile":
-                continue
-            file_ref = build_file.get("fileRef")
-            if not file_ref:
-                continue
-            resolved = resolve_file_path(file_ref, objects, parents)
-            if resolved is None:
-                continue
-            in_sources.add(rel_to_root(resolved))
-    return in_sources
+        paths = swift_paths_in_phase(oid, objects, parents)
+        if oid in attached:
+            in_targets.update(paths)
+        else:
+            orphans[oid] = paths
+    return in_targets, orphans
 
 
 def main() -> int:
@@ -161,7 +221,26 @@ def main() -> int:
         return 1
     print("\nOK: all Swift PBXFileReference paths exist on disk")
 
-    in_targets = swift_files_in_source_phases(objects, parents)
+    if not native_target_build_phases(text):
+        print("FAIL: no PBXNativeTarget buildPhases lists found in the project", file=sys.stderr)
+        return 1
+
+    in_targets, orphans = swift_files_in_target_source_phases(text, objects, parents)
+    if orphans:
+        print(
+            f"\nFAIL: {len(orphans)} PBXSourcesBuildPhase(s) are not in any "
+            f"PBXNativeTarget buildPhases list:",
+            file=sys.stderr,
+        )
+        for phase_id, paths in sorted(orphans.items()):
+            print(f"  {phase_id}", file=sys.stderr)
+            if paths:
+                for item in paths:
+                    print(f"    - {item}", file=sys.stderr)
+            else:
+                print("    (no Swift files in this unattached phase)", file=sys.stderr)
+        return 1
+
     unlisted: list[str] = []
     for tree in SOURCE_SWIFT_TREES:
         root = ROOT / tree
@@ -188,14 +267,15 @@ def main() -> int:
 
     if unlisted:
         print(
-            f"\nFAIL: {len(unlisted)} source-tree Swift file(s) not in any target Sources phase:",
+            f"\nFAIL: {len(unlisted)} source-tree Swift file(s) not in a "
+            f"target-attached Sources phase:",
             file=sys.stderr,
         )
         for item in unlisted:
             print(f"  {item}", file=sys.stderr)
         return 1
 
-    print("\nOK: every source-tree Swift file is in a target Sources phase")
+    print("\nOK: every source-tree Swift file is in a target-attached Sources phase")
     return 0
 
 

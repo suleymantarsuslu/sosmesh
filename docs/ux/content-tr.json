@@ -1254,7 +1254,7 @@
           "Gönüllü röle: Varsayılan kapalıdır; kullanıcı opt-in ile açar ve istediği zaman kapatabilir."
         ],
         "retentionTitle": "Saklama ve silme",
-        "retentionBody": "Saklama süreleri ortam değişkenleri ile yapılandırılır; varsayılan süre kodda tanımlı değildir (ADR-013). Silme talepleri operatör paneli üzerinden yetkili roller ile işlenir.",
+        "retentionBody": "Saklama süreleri ortam değişkenleri ile yapılandırılır; varsayılan süre kodda tanımlı değildir (ADR-013). Yetkili roller silme taleplerini gizlilik API’si ile işler. Bu, operatör panelindeki vaka arşivleme işleminden farklıdır; arşivleme yalnızca deletedAt alanını set eder ve veriyi tutar.",
         "retentionLink": "Hesap ve veri silme yolunun ayrıntıları",
         "rightsTitle": "Haklarınız",
         "rightsBody": "Koordinatör veya yönetici rolüne sahip kurum temsilcileri, vaka bazında export ve erase uçlarını kullanabilir. Hesapsız gönderenler için süreç destek kanalları üzerinden yürütülür (M1 sonrası netleştirilecek).",
@@ -1304,7 +1304,7 @@
         "noAccountBody": "Cihazdan SOS göndermek için bir kullanıcı hesabı açılmaz. Bu nedenle silinecek bir son kullanıcı hesabı yoktur.",
         "operatorTitle": "Kurum temsilcileri (operatör paneli)",
         "operatorBody": [
-          "Yetkili koordinatör veya yönetici rolleri, vaka (olay) bazında silme işlemini operatör paneli üzerinden yürütür. Bu, gizlilik taslağındaki silme yolu ve uygulamadaki gizlilik API’sidir.",
+          "Yetkili koordinatör veya yönetici rolleri, vaka (olay) bazında silme ve dışa aktarmayı gizlilik API’si üzerinden yürütür. Bu uçlar, gizlilik taslağındaki silme yolunun uygulamadaki karşılığıdır ve paneldeki vaka arşivlemesinden (yalnızca deletedAt; veri durur) ayrıdır.",
           "Silme (yalnızca ADMIN ve COORDINATOR):",
           "Aynı roller vaka bazında dışa aktarma da yapabilir:"
         ],

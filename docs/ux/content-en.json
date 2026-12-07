@@ -1254,7 +1254,7 @@
           "Volunteer relay: off by default; the user opts in and can turn it off at any time."
         ],
         "retentionTitle": "Retention and deletion",
-        "retentionBody": "Retention periods are configured with environment variables; a default period is not defined in code (ADR-013). Deletion requests are processed through the operator panel by authorized roles.",
+        "retentionBody": "Retention periods are configured with environment variables; a default period is not defined in code (ADR-013). Authorized roles process deletion requests through the privacy API. This is distinct from the operator panel’s case archive action, which only sets deletedAt and keeps the data.",
         "retentionLink": "Details of the account and data deletion path",
         "rightsTitle": "Your rights",
         "rightsBody": "Organization representatives with a coordinator or administrator role can use the export and erase endpoints on a per-case basis. For account-less senders, the process is handled through support channels (to be clarified after M1).",
@@ -1304,7 +1304,7 @@
         "noAccountBody": "Sending SOS from a device does not create a user account. There is therefore no end-user account to delete.",
         "operatorTitle": "Organization representatives (operator panel)",
         "operatorBody": [
-          "Authorized coordinator or administrator roles process per-incident deletion through the operator panel. This is the deletion path in the privacy draft and the privacy API in the application.",
+          "Authorized coordinator or administrator roles process per-incident erasure and export through the privacy API. These endpoints are the implemented deletion path from the privacy draft, and they are distinct from the operator panel’s case archive action, which only sets deletedAt and keeps the data.",
           "Deletion (ADMIN and COORDINATOR only):",
           "The same roles can also export a case:"
         ],

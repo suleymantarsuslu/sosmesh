@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # ADIM 52 release gate: privacy manifests, background modes, export template, lproj paths in golden pbxproj.
+# Also verifies IPA CFBundleIdentifier values when invoked as --verify-ipa <ipa> <flavor>.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -9,9 +10,115 @@ fail() {
   exit 1
 }
 
+flavor_xcconfig() {
+  case "$1" in
+    demo) echo "Config/Release-Demo.xcconfig" ;;
+    staging) echo "Config/Release-Staging.xcconfig" ;;
+    prod) echo "Config/Release-Prod.xcconfig" ;;
+    *) fail "unknown flavor $1 (demo|staging|prod)" ;;
+  esac
+}
+
+xcconfig_value() {
+  local key=$1
+  local file=$2
+  local line
+  line="$(grep -E "^[[:space:]]*${key}[[:space:]]*=" "$file" | tail -n 1 || true)"
+  [[ -n "$line" ]] || fail "missing ${key} in ${file}"
+  echo "${line#*=}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
+}
+
+# Verify every app/appex CFBundleIdentifier inside an IPA against the flavor xcconfig.
+verify_ipa_bundle_ids() {
+  local ipa=$1
+  local flavor=$2
+  local xcconfig expected_ios expected_watch expected_widgets expected_ios_widget
+  [[ -f "$ipa" ]] || fail "IPA not found: $ipa"
+  xcconfig="$(flavor_xcconfig "$flavor")"
+  expected_ios="$(xcconfig_value PRODUCT_BUNDLE_IDENTIFIER "$xcconfig")"
+  expected_watch="$(xcconfig_value SOSMESH_BUNDLE_ID_WATCH "$xcconfig")"
+  expected_widgets="$(xcconfig_value SOSMESH_BUNDLE_ID_WIDGETS "$xcconfig")"
+  expected_ios_widget="$(xcconfig_value SOSMESH_BUNDLE_ID_IOS_WIDGET "$xcconfig")"
+  python3 - "$ipa" "$expected_ios" "$expected_watch" "$expected_widgets" "$expected_ios_widget" <<'PY'
+import plistlib
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ipa = Path(sys.argv[1])
+expected = {
+    "Payload/SOSMesh.app": sys.argv[2],
+    "Payload/SOSMesh.app/PlugIns/SOSWidget.appex": sys.argv[5],
+    "Payload/SOSMesh.app/Watch/SOSMeshWatch.app": sys.argv[3],
+    "Payload/SOSMesh.app/Watch/SOSMeshWatch.app/PlugIns/SOSMeshWatchWidgets.appex": sys.argv[4],
+}
+
+def bundle_id(info_plist: Path) -> str:
+    with info_plist.open("rb") as fh:
+        data = plistlib.load(fh)
+    ident = data.get("CFBundleIdentifier")
+    if not ident:
+        raise SystemExit(f"check-release-adim52: FAIL: missing CFBundleIdentifier in {info_plist}")
+    return str(ident)
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    with zipfile.ZipFile(ipa) as zf:
+        zf.extractall(root)
+    missing = []
+    mismatched = []
+    for rel, want in expected.items():
+        info = root / rel / "Info.plist"
+        if not info.is_file():
+            missing.append(rel)
+            continue
+        got = bundle_id(info)
+        if got != want:
+            mismatched.append(f"{rel}: expected {want}, got {got}")
+    extras = []
+    payload = root / "Payload"
+    if payload.is_dir():
+        for info in payload.rglob("Info.plist"):
+            bundle_dir = info.parent
+            if bundle_dir.suffix not in {".app", ".appex"}:
+                continue
+            rel = bundle_dir.relative_to(root).as_posix()
+            if rel in expected:
+                continue
+            extras.append(f"{rel}: {bundle_id(info)}")
+    errors = []
+    if missing:
+        errors.append("missing bundles:\n  " + "\n  ".join(missing))
+    if mismatched:
+        errors.append("bundle id mismatch:\n  " + "\n  ".join(mismatched))
+    if extras:
+        errors.append("unexpected bundles:\n  " + "\n  ".join(sorted(extras)))
+    if errors:
+        raise SystemExit("check-release-adim52: FAIL: IPA bundle check\n" + "\n".join(errors))
+    print("check-release-adim52: IPA bundle IDs OK")
+    for rel, want in expected.items():
+        print(f"  {rel}: {want}")
+PY
+}
+
+if [[ "${1:-}" == "--verify-ipa" ]]; then
+  [[ $# -eq 3 ]] || fail "usage: check-release-adim52.sh --verify-ipa <ipa> <flavor>"
+  verify_ipa_bundle_ids "$2" "$3"
+  exit 0
+fi
+
+
 # archive-export.sh must fail closed (no error swallowing).
-head -n 5 scripts/archive-export.sh | grep -q 'set -euo pipefail' \
+head -n 12 scripts/archive-export.sh | grep -q 'set -euo pipefail' \
   || fail "archive-export.sh must use set -euo pipefail"
+
+# A command-line -xcconfig would apply PRODUCT_BUNDLE_IDENTIFIER to every target.
+if grep -E '^[[:space:]]*-xcconfig([[:space:]]|$)' scripts/archive-export.sh >/dev/null; then
+  fail "archive-export.sh must not pass -xcconfig to xcodebuild"
+fi
+grep -q 'CODE_SIGN_STYLE = Automatic' Config/SharedRelease.xcconfig \
+  || fail "SharedRelease.xcconfig must set CODE_SIGN_STYLE = Automatic"
 
 grep -q '__SOSMESH_BUNDLE_ID_IOS__' scripts/ExportOptions.template.plist \
   || fail "ExportOptions.template.plist missing __SOSMESH_BUNDLE_ID_IOS__ placeholder"
@@ -30,11 +137,13 @@ for flavor in demo staging prod; do
   esac
   [[ -f "$xcconfig" ]] || fail "missing $xcconfig"
   ios_id="$(grep -E '^[[:space:]]*PRODUCT_BUNDLE_IDENTIFIER[[:space:]]*=' "$xcconfig" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
+  ios_id_var="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_IOS[[:space:]]*=' "$xcconfig" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
   watch_id="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_WATCH[[:space:]]*=' "$xcconfig" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
   widgets_id="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_WIDGETS[[:space:]]*=' "$xcconfig" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
   ios_widget_id="$(grep -E '^[[:space:]]*SOSMESH_BUNDLE_ID_IOS_WIDGET[[:space:]]*=' "$xcconfig" | tail -n 1 | sed 's/.*=[[:space:]]*//')"
-  [[ -n "$ios_id" && -n "$watch_id" && -n "$widgets_id" && -n "$ios_widget_id" ]] \
+  [[ -n "$ios_id" && -n "$ios_id_var" && -n "$watch_id" && -n "$widgets_id" && -n "$ios_widget_id" ]] \
     || fail "$xcconfig must define iOS/watch/watch-widgets/iOS-widget bundle IDs"
+  [[ "$ios_id" == "$ios_id_var" ]] || fail "$xcconfig SOSMESH_BUNDLE_ID_IOS must match PRODUCT_BUNDLE_IDENTIFIER"
   if [[ "$flavor" == "prod" ]]; then
     [[ "$ios_id" == "com.suleymantarsuslu.sosmesh" ]] || fail "prod iOS bundle id mismatch"
     [[ "$watch_id" == "com.suleymantarsuslu.sosmesh.watchkitapp" ]] || fail "prod watch bundle id mismatch"
@@ -119,6 +228,62 @@ grep -q 'com.suleymantarsuslu.sosmesh.demo.watchkitapp.widgets' "$TMP/ExportOpti
   || fail "export substitution must embed demo watch widgets bundle id"
 grep -q 'com.suleymantarsuslu.sosmesh.demo.SOSWidget' "$TMP/ExportOptions-demo.plist" \
   || fail "export substitution must embed demo iOS widget bundle id"
+
+# Linux-safe IPA bundle-id check against a synthetic Payload (no real archive).
+SYN_IPA="$TMP/synthetic.ipa"
+python3 - "$SYN_IPA" <<'PY'
+import plistlib
+import zipfile
+from pathlib import Path
+import sys
+
+ipa = Path(sys.argv[1])
+payload = {
+    "Payload/SOSMesh.app": "com.suleymantarsuslu.sosmesh.demo",
+    "Payload/SOSMesh.app/PlugIns/SOSWidget.appex": "com.suleymantarsuslu.sosmesh.demo.SOSWidget",
+    "Payload/SOSMesh.app/Watch/SOSMeshWatch.app": "com.suleymantarsuslu.sosmesh.demo.watchkitapp",
+    "Payload/SOSMesh.app/Watch/SOSMeshWatch.app/PlugIns/SOSMeshWatchWidgets.appex": "com.suleymantarsuslu.sosmesh.demo.watchkitapp.widgets",
+}
+root = ipa.parent / "payload-root"
+for rel, ident in payload.items():
+    info = root / rel / "Info.plist"
+    info.parent.mkdir(parents=True, exist_ok=True)
+    with info.open("wb") as fh:
+        plistlib.dump({"CFBundleIdentifier": ident, "CFBundleName": info.parent.stem}, fh)
+with zipfile.ZipFile(ipa, "w") as zf:
+    for path in root.rglob("Info.plist"):
+        zf.write(path, path.relative_to(root).as_posix())
+PY
+verify_ipa_bundle_ids "$SYN_IPA" demo
+
+# Negative: a plugin that reuses the app bundle id must fail.
+python3 - "$SYN_IPA" "$TMP/synthetic-bad.ipa" <<'PY'
+import plistlib
+import tempfile
+import zipfile
+from pathlib import Path
+import sys
+
+src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    with zipfile.ZipFile(src) as zf:
+        zf.extractall(root)
+    info = root / "Payload/SOSMesh.app/PlugIns/SOSWidget.appex/Info.plist"
+    with info.open("rb") as fh:
+        data = plistlib.load(fh)
+    data["CFBundleIdentifier"] = "com.suleymantarsuslu.sosmesh.demo"
+    with info.open("wb") as fh:
+        plistlib.dump(data, fh)
+    with zipfile.ZipFile(dst, "w") as zf:
+        for path in root.rglob("Info.plist"):
+            zf.write(path, path.relative_to(root).as_posix())
+PY
+if verify_ipa_bundle_ids "$TMP/synthetic-bad.ipa" demo >/dev/null 2>"$TMP/bad-ipa.err"; then
+  fail "IPA bundle check should fail when a plugin reuses the app bundle id"
+fi
+grep -q 'bundle id mismatch' "$TMP/bad-ipa.err" \
+  || fail "expected a bundle id mismatch from the synthetic negative IPA"
 
 echo "check-release-adim52: OK"
 exit 0

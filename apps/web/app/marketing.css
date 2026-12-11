@@ -395,3 +395,120 @@ html[data-theme='dark'] .marketing-section__title {
     transition: none;
   }
 }
+
+.marketing-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3, 0.75rem) var(--space-4, 1rem);
+}
+
+.marketing-footer__links a {
+  color: rgb(255 255 255 / 88%);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.marketing-footer__links a:hover,
+.marketing-footer__links a:focus-visible {
+  color: #fff;
+}
+
+.legal-main {
+  padding: var(--space-8, 2rem) var(--space-6, 1.5rem) var(--space-10, 3rem);
+}
+
+.legal-article {
+  max-width: 52rem;
+  margin: 0 auto;
+  color: var(--color-text-primary);
+}
+
+.legal-article h1 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.2;
+  margin: 0 0 var(--space-6, 1.5rem);
+}
+
+.legal-article h2 {
+  font-size: 1.25rem;
+  margin: var(--space-8, 2rem) 0 var(--space-3, 0.75rem);
+}
+
+.legal-article p,
+.legal-article li {
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+.legal-article p,
+.legal-article ul {
+  margin: 0 0 var(--space-3, 0.75rem);
+}
+
+.legal-article a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.legal-article code {
+  font-size: 0.95em;
+  word-break: break-all;
+}
+
+.legal-draft-banner {
+  margin-bottom: var(--space-6, 1.5rem);
+}
+
+.legal-table-wrap {
+  overflow-x: auto;
+  margin: var(--space-4, 1rem) 0 var(--space-4, 1rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base, 0.5rem);
+}
+
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-fontSize-sm, 0.875rem);
+}
+
+.legal-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding: var(--space-3, 0.75rem);
+  color: var(--color-text-primary);
+}
+
+.legal-table th,
+.legal-table td {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-3, 0.75rem);
+  text-align: left;
+  vertical-align: top;
+  color: var(--color-text-secondary);
+}
+
+.legal-table thead th {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.legal-page .marketing-nav__links a[aria-current='page'] {
+  color: var(--color-text-primary);
+  background: var(--color-surface-secondary);
+}
+
+@media (max-width: 767px) {
+  /* Legal pages have only a few nav links; keep them visible without the marketing menu toggle. */
+  .legal-page .marketing-nav__links {
+    display: flex;
+    position: static;
+    flex-wrap: wrap;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+}

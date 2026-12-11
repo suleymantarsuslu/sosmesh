@@ -271,6 +271,15 @@ export function MarketingHome() {
             <SosMeshLogo size={36} />
             <strong>{t('web.shell.brand')}</strong>
           </div>
+          <nav
+            className="marketing-footer__links"
+            aria-label={t('web.marketing.footerLegalNav')}
+            data-testid="marketing-footer-legal"
+          >
+            <Link href="/privacy">{t('web.marketing.footerPrivacy')}</Link>
+            <Link href="/terms">{t('web.marketing.footerTerms')}</Link>
+            <Link href="/account-deletion">{t('web.marketing.footerAccountDeletion')}</Link>
+          </nav>
           <p>
             <strong>{t('web.marketing.not112Important')}</strong> {t('web.marketing.footerNot112')}
           </p>

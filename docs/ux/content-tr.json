@@ -653,7 +653,11 @@
       "faq5Q": "Fiziksel BLE garanti mi?",
       "faq5A": "Hayır. Mesafe, ortam ve cihaz ayarlarına bağlıdır; kanıtsız senaryolar kanıtlanmış sayılmaz.",
       "footerNot112": "SOSMesh, 112 resmî acil çağrı hizmetinin yerine geçmez.",
-      "footerNote": "Deneysel prototip—sertifikalı acil hizmet değildir. Yetenekler dağıtımınıza ve cihaz desteğine bağlıdır."
+      "footerNote": "Deneysel prototip—sertifikalı acil hizmet değildir. Yetenekler dağıtımınıza ve cihaz desteğine bağlıdır.",
+      "footerLegalNav": "Yasal bağlantılar",
+      "footerPrivacy": "Gizlilik",
+      "footerTerms": "Kullanım koşulları",
+      "footerAccountDeletion": "Veri silme"
     },
     "admin": {
       "title": "Yönetim",
@@ -1117,6 +1121,203 @@
       "emptyStateHint": "Gönderdiğiniz bildirimler aşağıdaki geçmişte görünecektir",
       "loadingHistory": "Geçmiş yükleniyor...",
       "errorLoadingHistory": "Geçmiş yüklenemedi"
+    },
+    "legal": {
+      "navLabel": "Yasal sayfalar",
+      "navPrivacy": "Gizlilik",
+      "navTerms": "Kullanım koşulları",
+      "navAccountDeletion": "Veri silme",
+      "draftBanner": "Bu metin taslaktır. Yayımlanmadan önce hukuki inceleme zorunludur (hukuki inceleme: NOT_TESTED).",
+      "privacy": {
+        "title": "Gizlilik Politikası",
+        "metaTitle": "Gizlilik Politikası — SOSMesh",
+        "metaDescription": "SOSMesh gizlilik politikası taslağı: toplanan veriler, rıza, saklama, silme ve haklarınız.",
+        "summaryTitle": "Özet",
+        "summaryBody": "SOSMesh acil durum mesh iletişimi sunar; 112 veya resmî acil servislerin yerine geçmez. Hesap zorunlu değildir; cihazdan gönderilen SOS verileri şifreli taşınır.",
+        "dataTitle": "Toplanan veriler",
+        "dataIntro": "Ayrıntılı alan listesi, gizlilik taslağının atıfta bulunduğu veri haritasına dayanır (docs/privacy/data-map.md). Yeni bir kategori eklenmemiştir.",
+        "dataTableCaption": "Veri haritası özeti: alan, konum, amaç, erişim rolü, saklama ve silme yolu.",
+        "dataColField": "Veri alanı",
+        "dataColLocation": "Konum",
+        "dataColPurpose": "Amaç",
+        "dataColAccess": "Erişim rolü",
+        "dataColRetention": "Saklama",
+        "dataColDeletion": "Silme yolu",
+        "dataRows": [
+          {
+            "field": "SOS şifreli payload (encryptedNoteBlob, encryptedPayloadRef)",
+            "location": "API veritabanı, sos_messages",
+            "purpose": "Operatör triyajı (sunucu decrypt)",
+            "access": "OPERATOR+ (kurum kapsamı)",
+            "retention": "RETENTION_SOS_MESSAGE_MAX_AGE_SECONDS yapılandırılınca iş",
+            "deletion": "POST /v1/operator/privacy/incidents/:id/erase veya retention temizliği"
+          },
+          {
+            "field": "Envelope konumu (enlem/boylam, doğruluk)",
+            "location": "API veritabanı",
+            "purpose": "Harita / koordinasyon",
+            "access": "OPERATOR+",
+            "retention": "Aynı",
+            "deletion": "Erase / retention; denetim izinde redakte"
+          },
+          {
+            "field": "Operatör görünür metin (operatorDisplayText)",
+            "location": "API veritabanı",
+            "purpose": "Demo/M0 sentetik etiket; prod’da kaynak politikası",
+            "access": "OPERATOR+",
+            "retention": "Aynı",
+            "deletion": "Erase"
+          },
+          {
+            "field": "Teslimat olayları (message_events)",
+            "location": "API veritabanı",
+            "purpose": "Durum zaman çizelgesi",
+            "access": "OPERATOR+",
+            "retention": "Olay ile birlikte cascade",
+            "deletion": "Erase"
+          },
+          {
+            "field": "Röle makbuzları (relay_receipts)",
+            "location": "API veritabanı",
+            "purpose": "Aktarım kanıtı (içerik yok)",
+            "access": "OPERATOR+",
+            "retention": "Olay ile cascade",
+            "deletion": "Erase"
+          },
+          {
+            "field": "AI analiz JSON",
+            "location": "API veritabanı",
+            "purpose": "Öneri (karar operatörde)",
+            "access": "OPERATOR+",
+            "retention": "Olay ile cascade",
+            "deletion": "Erase"
+          },
+          {
+            "field": "Denetim izi (audit_logs)",
+            "location": "API veritabanı",
+            "purpose": "Hesap verebilirlik",
+            "access": "OPERATOR+ / export ADMIN+",
+            "retention": "Kurum politikası (ADR-013)",
+            "deletion": "Retention ayrı; ayrıntılar redakte"
+          },
+          {
+            "field": "Operatör feed (operator_feed_events)",
+            "location": "API veritabanı",
+            "purpose": "Canlı panel",
+            "access": "OPERATOR+",
+            "retention": "Mesaj ile",
+            "deletion": "Retention / erase"
+          },
+          {
+            "field": "Oturum / JWT",
+            "location": "API bellek + çerez",
+            "purpose": "Kimlik doğrulama",
+            "access": "Kendi oturumu + ADMIN",
+            "retention": "Oturum süresi",
+            "deletion": "Çıkış / jeton süresi dolması"
+          },
+          {
+            "field": "Cihaz kuyruğu (şifreli)",
+            "location": "Android/iOS yerel depolama",
+            "purpose": "Çevrimdışı iletim",
+            "access": "Cihaz sahibi",
+            "retention": "Cihaz TTL (ADR-009)",
+            "deletion": "Uygulama verisini temizleme"
+          },
+          {
+            "field": "Röle tercihi",
+            "location": "Android SharedPreferences",
+            "purpose": "Opt-in durumu",
+            "access": "Cihaz sahibi",
+            "retention": "Kullanıcı kontrolü",
+            "deletion": "Ayarlardan kapatma"
+          },
+          {
+            "field": "Demo seed",
+            "location": "prisma/seed.ts",
+            "purpose": "Geliştirme demosu",
+            "access": "Yalnızca geliştirme",
+            "retention": "Geçerli değil",
+            "deletion": "pnpm seed’in yeniden çalıştırılması"
+          }
+        ],
+        "dataNotes": [
+          "ADMIN rolü platform süper kullanıcısıdır; erase/export uçlarında kurum sınırı uygulanmaz. Her erase (PRIVACY_ERASE_REQUEST) ve export (PRIVACY_EXPORT) işlemi audit_logs içinde actorId ile kaydedilir.",
+          "COORDINATOR / OPERATOR erişimi organizasyon ve takım kapsamındadır; çapraz kurum erişimi yoktur (404).",
+          "Röle düğümü SOS içeriğini okumaz (ADR-009).",
+          "Peer ACK, operatörün mesajı okuduğu anlamına gelmez.",
+          "Gerçek GPS, kişisel veya sağlık verisi depoya ve CI günlüklerine yazılmaz."
+        ],
+        "consentTitle": "Rıza",
+        "consentItems": [
+          "SOS gönderimi: Hesapsız kullanımda uygulama içi aydınlatma ve onay metni gösterilir (TR/EN).",
+          "Gönüllü röle: Varsayılan kapalıdır; kullanıcı opt-in ile açar ve istediği zaman kapatabilir."
+        ],
+        "retentionTitle": "Saklama ve silme",
+        "retentionBody": "Saklama süreleri ortam değişkenleri ile yapılandırılır; varsayılan süre kodda tanımlı değildir (ADR-013). Yetkili roller silme taleplerini gizlilik API’si ile işler. Bu, operatör panelindeki vaka arşivleme işleminden farklıdır; arşivleme yalnızca deletedAt alanını set eder ve veriyi tutar.",
+        "retentionLink": "Hesap ve veri silme yolunun ayrıntıları",
+        "rightsTitle": "Haklarınız",
+        "rightsBody": "Koordinatör veya yönetici rolüne sahip kurum temsilcileri, vaka bazında export ve erase uçlarını kullanabilir. Hesapsız gönderenler için süreç destek kanalları üzerinden yürütülür (M1 sonrası netleştirilecek).",
+        "contactTitle": "İletişim",
+        "contactSecurityPrefix": "Güvenlik açığı bildirimi: lütfen herkese açık bir issue açmayın; güncel adresi",
+        "contactSecuritySuffix": " dosyasında yayımlanır (konu satırında [SOSMesh security] yazın).",
+        "contactSupportBody": "Genel destek iletişim adresi henüz yayımlanmamıştır.",
+        "contactSecurityLink": "SECURITY.md"
+      },
+      "terms": {
+        "title": "Kullanım Koşulları",
+        "metaTitle": "Kullanım Koşulları — SOSMesh",
+        "metaDescription": "SOSMesh kullanım koşulları taslağı: hizmetin niteliği, kullanıcı yükümlülükleri ve sorumluluk sınırı.",
+        "warningTitle": "Önemli uyarı",
+        "warningBody": "SOSMesh resmî acil servis (112) yerine geçmez. Acil durumda yerel acil numarayı arayın.",
+        "natureTitle": "Hizmetin niteliği",
+        "natureItems": [
+          "Deneysel acil durum haberleşme mesh prototipi.",
+          "Çevrimdışı BLE taşıma AI gerektirmez; sunucu/operatör yolu internet gerektirir.",
+          "Gönüllü röle yalnızca opt-in ile açılır; röle düğümü SOS düz metnini okumaz.",
+          "Durum adımları (5 ACK seviyesi) teknik ilerlemeyi gösterir; yardım veya operatör müdahalesi garantisi vermez."
+        ],
+        "obligationsTitle": "Kullanıcı yükümlülükleri",
+        "obligationsItems": [
+          "Yanlış veya kötü niyetli SOS gönderimi yasaktır.",
+          "Röle modunu yalnızca bilinçli olarak ve pil/veri limitlerini kabul ederek açın.",
+          "Uygulama sınırlamalarını (Apple arka plan, force-quit, saat bağımsız mesh yok) kabul edersiniz."
+        ],
+        "privacyTitle": "Gizlilik",
+        "privacyBodyPrefix": "Verilerin işlenmesi",
+        "privacyLink": "gizlilik politikasında",
+        "privacyBodySuffix": " anlatılır.",
+        "supportTitle": "Destek iletişimi",
+        "supportBody": "Herkese açık bir destek iletişim adresi henüz yayımlanmamıştır. Operatör paneli yardım sayfasındaki destek formu da henüz yapılandırılmamıştır.",
+        "liabilityTitle": "Sorumluluk sınırı",
+        "liabilityBody": "Yazılım “olduğu gibi” sunulur; fiziksel cihaz saha testleri tamamlanmadan (NOT_TESTED) ticari veya hayati güvenlik iddiası yapılmaz."
+      },
+      "accountDeletion": {
+        "title": "Hesap ve veri silme",
+        "metaTitle": "Hesap ve veri silme — SOSMesh",
+        "metaDescription": "SOSMesh’te hesap zorunlu değildir. Bu sayfa, mevcut veri silme yolunu açıklar.",
+        "intro": [
+          "SOSMesh kullanımında hesap zorunlu değildir. Bu sayfa, gizlilik taslağı ve depodaki mevcut silme mekanizmasına göre verilerin nasıl silindiğini açıklar.",
+          "Olmayan bir self-servis silme formu veya herkese açık destek e-postası vaat edilmez."
+        ],
+        "noAccountTitle": "Son kullanıcı hesabı oluşturulmaz",
+        "noAccountBody": "Cihazdan SOS göndermek için bir kullanıcı hesabı açılmaz. Bu nedenle silinecek bir son kullanıcı hesabı yoktur.",
+        "operatorTitle": "Kurum temsilcileri (operatör paneli)",
+        "operatorBody": [
+          "Yetkili koordinatör veya yönetici rolleri, vaka (olay) bazında silme ve dışa aktarmayı gizlilik API’si üzerinden yürütür. Bu uçlar, gizlilik taslağındaki silme yolunun uygulamadaki karşılığıdır ve paneldeki vaka arşivlemesinden (yalnızca deletedAt; veri durur) ayrıdır.",
+          "Silme (yalnızca ADMIN ve COORDINATOR):",
+          "Aynı roller vaka bazında dışa aktarma da yapabilir:"
+        ],
+        "operatorErasePath": "POST /v1/operator/privacy/incidents/:id/erase",
+        "operatorExportPath": "GET /v1/operator/privacy/incidents/:id/export",
+        "accountlessTitle": "Hesapsız gönderenler",
+        "accountlessBody": [
+          "Gizlilik taslağına göre hesapsız gönderenler için silme süreci destek kanalları üzerinden yürütülür ve M1 sonrasında netleştirilecektir.",
+          "Herkese açık destek iletişim adresi ve destek formu henüz yapılandırılmamıştır; bu sayfa belirli bir e-posta veya form vaat etmez."
+        ],
+        "deviceTitle": "Cihaz üzerindeki veriler",
+        "deviceBody": "Veri haritasına göre cihazda tutulan şifreli kuyruk, uygulamanın verileri temizlenerek silinebilir. Gönüllü röle tercihi uygulama ayarlarından kapatılabilir."
+      }
     }
   },
   "watch": {

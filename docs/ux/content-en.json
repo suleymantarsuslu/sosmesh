@@ -653,7 +653,11 @@
       "faq5Q": "Is physical BLE guaranteed?",
       "faq5A": "No. Success depends on distance, environment, and device settings; treat untested paths as unproven.",
       "footerNot112": "SOSMesh does not replace official 112 emergency services.",
-      "footerNote": "Experimental prototype—not a certified emergency service. Capabilities depend on your deployment and device support."
+      "footerNote": "Experimental prototype—not a certified emergency service. Capabilities depend on your deployment and device support.",
+      "footerLegalNav": "Legal links",
+      "footerPrivacy": "Privacy",
+      "footerTerms": "Terms of use",
+      "footerAccountDeletion": "Account deletion"
     },
     "admin": {
       "title": "Administration",
@@ -1117,6 +1121,203 @@
       "emptyStateHint": "Broadcast notifications you send will appear in the history below",
       "loadingHistory": "Loading history...",
       "errorLoadingHistory": "Failed to load history"
+    },
+    "legal": {
+      "navLabel": "Legal pages",
+      "navPrivacy": "Privacy",
+      "navTerms": "Terms of use",
+      "navAccountDeletion": "Account deletion",
+      "draftBanner": "This text is a draft. Legal review is required before publication (legal review: NOT_TESTED).",
+      "privacy": {
+        "title": "Privacy Policy",
+        "metaTitle": "Privacy Policy — SOSMesh",
+        "metaDescription": "SOSMesh privacy policy draft: data collected, consent, retention, deletion, and your rights.",
+        "summaryTitle": "Summary",
+        "summaryBody": "SOSMesh provides emergency mesh communication; it does not replace 112 or official emergency services. An account is not required; SOS data sent from the device is transmitted encrypted.",
+        "dataTitle": "Data collected",
+        "dataIntro": "The detailed field list follows the data map referenced by the privacy draft (docs/privacy/data-map.md). No additional categories have been introduced.",
+        "dataTableCaption": "Data map summary: field, location, purpose, access role, retention, and deletion path.",
+        "dataColField": "Data field",
+        "dataColLocation": "Location",
+        "dataColPurpose": "Purpose",
+        "dataColAccess": "Access role",
+        "dataColRetention": "Retention",
+        "dataColDeletion": "Deletion path",
+        "dataRows": [
+          {
+            "field": "Encrypted SOS payload (encryptedNoteBlob, encryptedPayloadRef)",
+            "location": "API database, sos_messages",
+            "purpose": "Operator triage (server-side decrypt)",
+            "access": "OPERATOR+ (tenant scope)",
+            "retention": "Job runs when RETENTION_SOS_MESSAGE_MAX_AGE_SECONDS is configured",
+            "deletion": "POST /v1/operator/privacy/incidents/:id/erase or retention purge"
+          },
+          {
+            "field": "Envelope location (latitude/longitude, accuracy)",
+            "location": "API database",
+            "purpose": "Map / coordination",
+            "access": "OPERATOR+",
+            "retention": "Same",
+            "deletion": "Erase / retention; redacted in the audit trail"
+          },
+          {
+            "field": "Operator-visible text (operatorDisplayText)",
+            "location": "API database",
+            "purpose": "Demo/M0 synthetic label; source policy in production",
+            "access": "OPERATOR+",
+            "retention": "Same",
+            "deletion": "Erase"
+          },
+          {
+            "field": "Delivery events (message_events)",
+            "location": "API database",
+            "purpose": "Status timeline",
+            "access": "OPERATOR+",
+            "retention": "Cascades with the incident",
+            "deletion": "Erase"
+          },
+          {
+            "field": "Relay receipts (relay_receipts)",
+            "location": "API database",
+            "purpose": "Transfer evidence (no content)",
+            "access": "OPERATOR+",
+            "retention": "Cascades with the incident",
+            "deletion": "Erase"
+          },
+          {
+            "field": "AI analysis JSON",
+            "location": "API database",
+            "purpose": "Recommendation (the decision remains with the operator)",
+            "access": "OPERATOR+",
+            "retention": "Cascades with the incident",
+            "deletion": "Erase"
+          },
+          {
+            "field": "Audit trail (audit_logs)",
+            "location": "API database",
+            "purpose": "Accountability",
+            "access": "OPERATOR+ / export ADMIN+",
+            "retention": "Organization policy (ADR-013)",
+            "deletion": "Separate retention; details redacted"
+          },
+          {
+            "field": "Operator feed (operator_feed_events)",
+            "location": "API database",
+            "purpose": "Live panel",
+            "access": "OPERATOR+",
+            "retention": "With the message",
+            "deletion": "Retention / erase"
+          },
+          {
+            "field": "Session / JWT",
+            "location": "API memory + cookie",
+            "purpose": "Authentication",
+            "access": "Self + ADMIN",
+            "retention": "Session lifetime",
+            "deletion": "Sign-out / token expiry"
+          },
+          {
+            "field": "Device queue (encrypted)",
+            "location": "Android/iOS local storage",
+            "purpose": "Offline delivery",
+            "access": "Device owner",
+            "retention": "Device TTL (ADR-009)",
+            "deletion": "Clearing the app’s data"
+          },
+          {
+            "field": "Relay preference",
+            "location": "Android SharedPreferences",
+            "purpose": "Opt-in state",
+            "access": "Device owner",
+            "retention": "User-controlled",
+            "deletion": "Turn off in settings"
+          },
+          {
+            "field": "Demo seed",
+            "location": "prisma/seed.ts",
+            "purpose": "Development demo",
+            "access": "Development only",
+            "retention": "Not applicable",
+            "deletion": "Re-running pnpm seed"
+          }
+        ],
+        "dataNotes": [
+          "The ADMIN role is the platform superuser; tenant scope is not applied on the erase/export endpoints. Every erase (PRIVACY_ERASE_REQUEST) and export (PRIVACY_EXPORT) is recorded in audit_logs with actorId.",
+          "COORDINATOR / OPERATOR access is scoped to the organization and team; there is no cross-tenant access (404).",
+          "A relay node does not read SOS content (ADR-009).",
+          "A peer ACK does not mean an operator has read the message.",
+          "Real GPS, personal, or health data is not written to the repository or CI logs."
+        ],
+        "consentTitle": "Consent",
+        "consentItems": [
+          "Sending SOS: for account-less use, an in-app notice and consent text is shown (TR/EN).",
+          "Volunteer relay: off by default; the user opts in and can turn it off at any time."
+        ],
+        "retentionTitle": "Retention and deletion",
+        "retentionBody": "Retention periods are configured with environment variables; a default period is not defined in code (ADR-013). Authorized roles process deletion requests through the privacy API. This is distinct from the operator panel’s case archive action, which only sets deletedAt and keeps the data.",
+        "retentionLink": "Details of the account and data deletion path",
+        "rightsTitle": "Your rights",
+        "rightsBody": "Organization representatives with a coordinator or administrator role can use the export and erase endpoints on a per-case basis. For account-less senders, the process is handled through support channels (to be clarified after M1).",
+        "contactTitle": "Contact",
+        "contactSecurityPrefix": "To report a security vulnerability, do not open a public issue; the current address is published in",
+        "contactSecuritySuffix": " (use the subject [SOSMesh security]).",
+        "contactSupportBody": "A general support contact address has not been published yet.",
+        "contactSecurityLink": "SECURITY.md"
+      },
+      "terms": {
+        "title": "Terms of Use",
+        "metaTitle": "Terms of Use — SOSMesh",
+        "metaDescription": "SOSMesh terms of use draft: nature of the service, user obligations, and limitation of liability.",
+        "warningTitle": "Important warning",
+        "warningBody": "SOSMesh does not replace official emergency services (112). In an emergency, call your local emergency number.",
+        "natureTitle": "Nature of the service",
+        "natureItems": [
+          "An experimental emergency communications mesh prototype.",
+          "Offline BLE transport does not require AI; the server/operator path requires internet access.",
+          "Volunteer relay is opt-in only; a relay node does not read SOS plaintext.",
+          "Status steps (5 ACK levels) show technical progress; they do not guarantee help or operator intervention."
+        ],
+        "obligationsTitle": "User obligations",
+        "obligationsItems": [
+          "Sending false or malicious SOS messages is prohibited.",
+          "Turn on relay mode only deliberately and while accepting battery and data limits.",
+          "You accept the application’s limitations (Apple background behavior, force-quit, and no independent watch mesh)."
+        ],
+        "privacyTitle": "Privacy",
+        "privacyBodyPrefix": "How data is processed is described in the",
+        "privacyLink": "privacy policy",
+        "privacyBodySuffix": ".",
+        "supportTitle": "Support contact",
+        "supportBody": "A public support contact address has not been published yet. The support form on the operator panel help page is also not configured yet.",
+        "liabilityTitle": "Limitation of liability",
+        "liabilityBody": "The software is provided “as is”; no commercial or life-safety claim is made before physical device field tests have finished (NOT_TESTED)."
+      },
+      "accountDeletion": {
+        "title": "Account and data deletion",
+        "metaTitle": "Account and data deletion — SOSMesh",
+        "metaDescription": "SOSMesh does not require an account. This page describes the existing data deletion path.",
+        "intro": [
+          "An account is not required to use SOSMesh. This page describes how data is deleted, based on the privacy draft and the deletion mechanism that exists in the repository.",
+          "It does not promise a self-service deletion form or a public support email that has not been published."
+        ],
+        "noAccountTitle": "No end-user account is created",
+        "noAccountBody": "Sending SOS from a device does not create a user account. There is therefore no end-user account to delete.",
+        "operatorTitle": "Organization representatives (operator panel)",
+        "operatorBody": [
+          "Authorized coordinator or administrator roles process per-incident erasure and export through the privacy API. These endpoints are the implemented deletion path from the privacy draft, and they are distinct from the operator panel’s case archive action, which only sets deletedAt and keeps the data.",
+          "Deletion (ADMIN and COORDINATOR only):",
+          "The same roles can also export a case:"
+        ],
+        "operatorErasePath": "POST /v1/operator/privacy/incidents/:id/erase",
+        "operatorExportPath": "GET /v1/operator/privacy/incidents/:id/export",
+        "accountlessTitle": "Account-less senders",
+        "accountlessBody": [
+          "According to the privacy draft, for account-less senders the deletion process is handled through support channels and will be clarified after M1.",
+          "A public support contact address and support form have not been configured yet; this page does not promise a specific email address or form."
+        ],
+        "deviceTitle": "Data on the device",
+        "deviceBody": "According to the data map, the encrypted queue kept on the device can be deleted by clearing the app’s data. The volunteer relay preference can be turned off in the app settings."
+      }
     }
   },
   "watch": {
